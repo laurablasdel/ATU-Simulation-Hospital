@@ -2,7 +2,7 @@
  * Level 2 Skills Day — practice patients (skills-level2.html only). Charting saves on the student's device.
  *
  *  l2-mom   Natasha Romanoff, 34 — scheduled primary cesarean birth (frank breech). Used at the IV, Surgical,
- *           Foley, and OB stations. Latex allergy (latex-free Foley; OR notified on the pre-op checklist).
+ *           Foley, and OB stations. No known allergies (NKDA).
  *  l2-peds1 / l2-peds2 / l2-peds3  Anastasia Romanoff, Natasha's adopted daughter, at three ages (one chart per
  *           Peds scenario: 7 weeks — pyloric stenosis; 4 years — gastroenteritis; 10 years — AML on chemotherapy).
  *           Used at the Peds station (PEWS and FLACC on each; scenario 1 required, 2 and 3 as time allows).
@@ -39,12 +39,12 @@ window.SIM_PATIENTS = [
     codeStatus: 'Full Code',
     advanceDirective: 'None on file',
     isolation: 'Standard',
-    nkda: false,
-    allergies: [{ agent: 'Latex', reaction: 'Hives and itching', severity: 'Moderate', tags: ['latex'] }],
+    nkda: true,
+    allergies: [],
     heightCm: 168,
     weightKg: 82,
     bloodType: 'A+',
-    flags: ['Practice patient', 'LATEX ALLERGY', 'NPO since 0000'],
+    flags: ['Practice patient', 'NPO since 0000'],
     assessmentForms: ['iv-insert', 'preop-checklist', 'foley-insert', 'bubble-he', 'qbl'],
     emergencyContact: 'Mother (Irina Romanoff) — phone on file',
     demographics: {
@@ -56,7 +56,7 @@ window.SIM_PATIENTS = [
       'Cultural considerations': 'Accepts blood products'
     },
     hpi: '34-year-old G1 P0 at 39 weeks 0 days with an uncomplicated pregnancy. The baby is in frank breech presentation after an unsuccessful external cephalic version at 37 weeks. Admitted this morning for a scheduled primary low transverse cesarean birth under spinal anesthesia. NPO since midnight. A 20 gauge IV was placed in her left forearm on admission (saline lock); anesthesia requests a second, 18 gauge IV before surgery. Her mother is caring for her adopted daughter, Anastasia, at home.',
-    pmh: ['Latex allergy', 'No chronic medical conditions'],
+    pmh: ['No chronic medical conditions'],
     psh: ['Wisdom teeth extraction (age 19)'],
     familyHx: ['Hypertension — mother'],
     socialHx: ['Never smoker', 'No alcohol during pregnancy', 'Drugs: denies', 'Adopted daughter Anastasia — at home with Natasha\'s mother today'],
@@ -70,9 +70,9 @@ window.SIM_PATIENTS = [
       { id: 'l2m-o1', cat: 'Admission', text: 'Admit to Labor & Delivery for scheduled primary low transverse cesarean section under spinal anesthesia', time: '05:30', by: 'Dr. Morgan Hayes' },
       { id: 'l2m-o2', cat: 'Code Status', text: 'Full Code', time: '05:30', by: 'Dr. Morgan Hayes' },
       { id: 'l2m-o3', cat: 'Diet', text: 'NPO', time: '05:30', by: 'Dr. Morgan Hayes' },
-      { id: 'l2m-o4', cat: 'Nursing', text: 'Complete the pre-operative checklist before transfer to the OR. Latex precautions.', time: '05:30', by: 'Dr. Morgan Hayes' },
+      { id: 'l2m-o4', cat: 'Nursing', text: 'Complete the pre-operative checklist before transfer to the OR.', time: '05:30', by: 'Dr. Morgan Hayes' },
       { id: 'l2m-o5', cat: 'Nursing', text: 'Insert a second peripheral IV, 18 gauge, before surgery', time: '05:30', by: 'Dr. Priya Shah (Anesthesia)' },
-      { id: 'l2m-o6', cat: 'Nursing', text: 'Insert indwelling urinary catheter (latex-free) before surgery; to gravity drainage', time: '05:30', by: 'Dr. Morgan Hayes' },
+      { id: 'l2m-o6', cat: 'Nursing', text: 'Insert indwelling urinary catheter before surgery; to gravity drainage', time: '05:30', by: 'Dr. Morgan Hayes' },
       { id: 'l2m-o7', cat: 'Nursing', text: 'I & O every hour after surgery', time: '05:30', by: 'Dr. Morgan Hayes' },
       { id: 'l2m-o8', cat: 'Nursing', text: 'After birth: fundus and lochia checks every 15 minutes x 4, every 30 minutes x 2, then every hour x 2. Quantitative blood loss (QBL): weigh all pads and underpads. Notify provider for cumulative QBL of 1,000 mL or more, or a boggy fundus that does not firm with massage.', time: '05:30', by: 'Dr. Morgan Hayes' },
       { id: 'l2m-o9', cat: 'Nursing', text: 'Vital signs on admission, before surgery, then per post-anesthesia recovery protocol', time: '05:30', by: 'Dr. Morgan Hayes' },
@@ -103,9 +103,9 @@ window.SIM_PATIENTS = [
     ],
     imaging: [],
     notes: [
-      { id: 'l2m-hp', type: 'History & Physical', author: 'Dr. Morgan Hayes', time: '05:40', md: true, text: '**Reason for admission:** Scheduled primary cesarean birth.\n\n**HPI:** 34-year-old G1 P0 at 39 weeks 0 days, uncomplicated pregnancy. Persistent frank breech after an unsuccessful external cephalic version at 37 weeks. Desires cesarean birth after counseling.\n\n**Allergies:** Latex (hives). **Blood type:** A+, antibody screen negative. **GBS:** negative.\n\n**Exam:** Vital signs stable. Fetal heart rate 140 bpm, reactive.\n\n**Plan:**\n1. Primary low transverse cesarean section under spinal anesthesia this morning.\n2. NPO. Lactated Ringer\'s 250 mL at 125 mL/hr via the 20 gauge IV placed on admission. Second peripheral IV, 18 gauge, before surgery.\n3. Cefazolin 2 g in 250 mL NS IVPB over 30 minutes, within 60 minutes before incision.\n4. Latex-free indwelling urinary catheter before surgery.\n5. Latex precautions; OR notified.' },
-      { id: 'l2m-rn', type: 'Nursing Admission Note', author: 'Admitting RN', time: '05:50', md: true, text: 'Admitted for scheduled cesarean birth. Peripheral IV placed: **20 gauge, left forearm**, 1 attempt, blood return present, flushed with 10 mL NS, saline locked. Transparent dressing, labeled. Site without redness or swelling. Latex allergy band on. Type and screen sent.' },
-      { id: 'l2m-anes', type: 'Anesthesia Pre-Op Note', author: 'Dr. Priya Shah (Anesthesia)', time: '06:00', md: true, text: 'Airway assessed. Plan spinal anesthesia. NPO since midnight confirmed with patient. Has a 20 gauge IV in the left forearm from admission. Requests a second, 18 gauge peripheral IV before transfer to the OR. Latex allergy noted; latex-free OR set up.' }
+      { id: 'l2m-hp', type: 'History & Physical', author: 'Dr. Morgan Hayes', time: '05:40', md: true, text: '**Reason for admission:** Scheduled primary cesarean birth.\n\n**HPI:** 34-year-old G1 P0 at 39 weeks 0 days, uncomplicated pregnancy. Persistent frank breech after an unsuccessful external cephalic version at 37 weeks. Desires cesarean birth after counseling.\n\n**Allergies:** No known drug allergies (NKDA). **Blood type:** A+, antibody screen negative. **GBS:** negative.\n\n**Exam:** Vital signs stable. Fetal heart rate 140 bpm, reactive.\n\n**Plan:**\n1. Primary low transverse cesarean section under spinal anesthesia this morning.\n2. NPO. Lactated Ringer\'s 250 mL at 125 mL/hr via the 20 gauge IV placed on admission. Second peripheral IV, 18 gauge, before surgery.\n3. Cefazolin 2 g in 250 mL NS IVPB over 30 minutes, within 60 minutes before incision.\n4. Indwelling urinary catheter before surgery.' },
+      { id: 'l2m-rn', type: 'Nursing Admission Note', author: 'Admitting RN', time: '05:50', md: true, text: 'Admitted for scheduled cesarean birth. Peripheral IV placed: **20 gauge, left forearm**, 1 attempt, blood return present, flushed with 10 mL NS, saline locked. Transparent dressing, labeled. Site without redness or swelling. No known allergies. Type and screen sent.' },
+      { id: 'l2m-anes', type: 'Anesthesia Pre-Op Note', author: 'Dr. Priya Shah (Anesthesia)', time: '06:00', md: true, text: 'Airway assessed. Plan spinal anesthesia. NPO since midnight confirmed with patient. Has a 20 gauge IV in the left forearm from admission. Requests a second, 18 gauge peripheral IV before transfer to the OR. No known allergies.' }
     ],
     documents: [
       { id: 'l2m-c-surg', title: 'Surgical Consent — Primary Low Transverse Cesarean Section', category: 'documents', md: '**Consent for Surgery**\n\nPatient: Natasha Romanoff · MRN L2-SKD-0412\n\nProcedure: Primary low transverse cesarean section.\n\nThe risks, benefits, and alternatives were explained, and my questions were answered.\n\nPatient signature: *Natasha Romanoff* · Witness: *Admitting RN* · Provider: *Dr. Morgan Hayes*' },

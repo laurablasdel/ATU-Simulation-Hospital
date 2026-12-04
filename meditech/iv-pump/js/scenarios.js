@@ -97,7 +97,7 @@ const SCENARIOS = [
     // ATU Simulation Hospital Skills Day activity: LR 250 mL at 125 mL/hr, then cefazolin 2 g / 250 mL IVPB over 30 min.
     id: "skills-l2", level: "Skills Day", title: "Level 2 Skills Day: Natasha Romanoff", pageOnly: true, sequential: true, noBedside: true,
     summary: "Program the pump for Natasha Romanoff: start her LR, then piggyback the cefazolin. Each task checks itself off when you do it on the pump. Stuck? Press Show me.",
-    patient: { name: "Natasha Romanoff", mrn: "L2-SKD-0412", age: "34 y", weight: "82 kg", allergies: "Latex", dx: "Scheduled cesarean birth (pre-op)", unit: "Labor & Delivery", source: "Skills Day practice patient (fictional)" },
+    patient: { name: "Natasha Romanoff", mrn: "L2-SKD-0412", age: "34 y", weight: "82 kg", allergies: "No known allergies", dx: "Scheduled cesarean birth (pre-op)", unit: "Labor & Delivery", source: "Skills Day practice patient (fictional)" },
     setup: (P) => {
       P.reset();
       const ready = { primed: true, loaded: true, traced: true, clampOpen: true };

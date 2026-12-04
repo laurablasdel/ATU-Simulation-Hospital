@@ -136,14 +136,14 @@
                     'Pre-op vital signs now: T <strong>98.4 °F</strong>, HR <strong>88</strong>, RR <strong>16</strong>, BP <strong>122/76</strong>, SpO₂ <strong>99%</strong> room air, FHR <strong>145</strong>, pain <strong>0</strong>.',
                     'Her mother is caring for Anastasia at home; she will come to the L&amp;D waiting room after surgery.'])
             + 'Then select <strong>Sign &amp; Save</strong>.'
-            + hint('Consents are under <strong>Other Clinical → Documents</strong>. Labs are under <strong>Diagnostics</strong>. Her IV access is in the Nursing Admission Note and on the Worklist. Allergies are in the side panel — what precaution does her allergy need in the OR? The antibiotic time is on the <strong>MAR</strong> (if you have not been to the IV station yet, chart what the MAR shows).'),
+            + hint('Consents are under <strong>Other Clinical → Documents</strong>. Labs are under <strong>Diagnostics</strong>. Her IV access is in the Nursing Admission Note and on the Worklist. Check her allergies in the side panel and chart what you find. The antibiotic time is on the <strong>MAR</strong> (if you have not been to the IV station yet, chart what the MAR shows).'),
           show: worklistSteps(MOM, 'form:preop-checklist'),
           done: formDone(MOM, 'preop-checklist') }
       ]
     },
     foley: {
       pid: MOM,
-      scene: '<strong>Before surgery, Labor &amp; Delivery.</strong> Insert Natasha\'s indwelling urinary catheter before surgery, as ordered. Remember her allergies.',
+      scene: '<strong>Before surgery, Labor &amp; Delivery.</strong> Insert Natasha\'s indwelling urinary catheter before surgery, as ordered. Check her allergies first.',
       keys: { 'fol-form': ['form:foley-insert'], 'fol-io': ['io'] },
       tasks: [
         openTask('foley', MOM),
@@ -151,7 +151,7 @@
           how: 'Insert the catheter at the station. Then, on the Worklist, check <strong>Indwelling Urinary Catheter Insertion</strong>, select <strong>Document</strong>, and chart what you did. Bedside facts:'
             + vals(['Urine returned: <strong>150 mL</strong>, <strong>pale yellow</strong>, <strong>clear</strong>.', 'She tolerated the procedure with mild discomfort; you explained each step.'])
             + 'Then select <strong>Sign &amp; Save</strong>.'
-            + hint('Which catheter type is safe with her allergy? Chart the size and balloon volume printed on the kit you used, and where you secured the catheter.'),
+            + hint('Chart the catheter type, size, and balloon volume printed on the kit you used, and where you secured the catheter.'),
           show: worklistSteps(MOM, 'form:foley-insert'),
           done: formDone(MOM, 'foley-insert') },
         { id: 'fol-io', pid: MOM, title: 'Chart the urine on Intake & Output',
