@@ -317,33 +317,89 @@ window.ASSESSMENT_FORMS = {
     ]
   },
 
-  // Quantitative blood loss by weighing (gravimetric): 1 g = 1 mL.
+  // Postpartum assessment, BUBBLE-HE (Breasts, Uterus, Bladder, Bowel, Lochia, Episiotomy/incision, Homans'/hemorrhoids, Emotional).
+  // After a cesarean birth, E is the abdominal incision (REEDA).
+  'bubble-he': {
+    title: 'Postpartum Assessment (BUBBLE-HE)',
+    intro: 'Breasts · Uterus · Bladder · Bowel · Lochia · Episiotomy/Incision · Homans\u2019/Hemorrhoids · Emotional status',
+    sections: [
+      { id: 'b1', title: 'B — Breasts', fields: [
+        { id: 'breasts', label: 'Breasts', type: 'select', options: ['Soft', 'Filling', 'Engorged'] },
+        { id: 'nipples', label: 'Nipples', type: 'select', options: ['Intact, everted', 'Intact, flat', 'Inverted', 'Cracked or bleeding'] },
+        { id: 'tender', label: 'Tenderness', type: 'radio', options: ['No', 'Yes'] },
+        { id: 'feeding', label: 'Feeding', type: 'select', options: ['Breastfeeding', 'Formula feeding', 'Both', 'Not yet fed'] }
+      ] },
+      { id: 'u', title: 'U — Uterus', fields: [
+        { id: 'height', label: 'Fundal height', type: 'select', options: ['U+2 (2 cm above umbilicus)', 'U+1 (1 cm above umbilicus)', 'U/U (at umbilicus)', 'U-1 (1 cm below umbilicus)', 'U-2 (2 cm below umbilicus)', 'U-3 (3 cm below umbilicus)'] },
+        { id: 'tone', label: 'Tone', type: 'select', options: ['Firm', 'Firm after massage', 'Boggy'] },
+        { id: 'position', label: 'Position', type: 'select', options: ['Midline', 'Deviated to the right', 'Deviated to the left'] },
+        { id: 'massage', label: 'Fundal massage done', type: 'radio', options: ['Yes', 'No'] }
+      ] },
+      { id: 'b2', title: 'B — Bladder', fields: [
+        { id: 'bladder', label: 'Bladder', type: 'select', options: ['Foley catheter draining', 'Voiding without difficulty', 'Distended', 'Incontinent'] },
+        { id: 'urine', label: 'Urine', type: 'text' }
+      ] },
+      { id: 'b3', title: 'B — Bowel', fields: [
+        { id: 'sounds', label: 'Bowel sounds', type: 'select', options: ['Active, all 4 quadrants', 'Hypoactive', 'Absent'] },
+        { id: 'flatus', label: 'Passing flatus', type: 'radio', options: ['Yes', 'No'] },
+        { id: 'bm', label: 'Last bowel movement', type: 'text' }
+      ] },
+      { id: 'l', title: 'L — Lochia', fields: [
+        { id: 'color', label: 'Color', type: 'select', options: ['Rubra (dark red)', 'Serosa (pink-brown)', 'Alba (yellow-white)'] },
+        { id: 'amount', label: 'Amount', type: 'select', options: ['Scant (< 2.5 cm on pad)', 'Light (< 10 cm on pad)', 'Moderate (> 10 cm on pad)', 'Heavy (saturated pad in 1 hour)'] },
+        { id: 'clots', label: 'Clots', type: 'select', options: ['None', 'Small (smaller than a quarter)', 'Large (larger than a quarter)'] },
+        { id: 'odor', label: 'Odor', type: 'radio', options: ['Fleshy / normal', 'Foul'] }
+      ] },
+      { id: 'e1', title: 'E — Episiotomy / Perineum / Incision (REEDA)', fields: [
+        { id: 'site', label: 'Site assessed', type: 'select', options: ['Cesarean incision', 'Episiotomy', 'Perineal laceration', 'Intact perineum'] },
+        { id: 'redness', label: 'Redness', type: 'radio', options: ['No', 'Yes'] },
+        { id: 'edema', label: 'Edema', type: 'radio', options: ['No', 'Yes'] },
+        { id: 'ecchymosis', label: 'Ecchymosis', type: 'radio', options: ['No', 'Yes'] },
+        { id: 'discharge', label: 'Discharge', type: 'radio', options: ['No', 'Yes'] },
+        { id: 'approx', label: 'Approximation', type: 'select', options: ['Well approximated', 'Not approximated', 'Under dressing — not visible'] },
+        { id: 'dressing', label: 'Dressing', type: 'select', options: ['Clean, dry, intact', 'Small drainage (marked)', 'Saturated', 'No dressing'] }
+      ] },
+      { id: 'h', title: 'H — Homans\u2019 Sign (calf) / Hemorrhoids', fields: [
+        { id: 'calf', label: 'Calves (DVT screening)', type: 'select', options: ['No pain, redness, warmth, or swelling', 'Pain, redness, warmth, or swelling — reported'] },
+        { id: 'scd', label: 'SCDs on', type: 'radio', options: ['Yes', 'No'] },
+        { id: 'hemorrhoids', label: 'Hemorrhoids', type: 'select', options: ['None', 'Present — small, no discomfort', 'Present — with discomfort'] }
+      ] },
+      { id: 'e2', title: 'E — Emotional Status', fields: [
+        { id: 'bonding', label: 'Bonding', type: 'select', options: ['Holding, skin-to-skin, talking to baby', 'Interested in baby', 'Little interest in baby'] },
+        { id: 'mood', label: 'Mood', type: 'select', options: ['Happy, calm', 'Tearful — happy', 'Anxious', 'Sad, withdrawn'] },
+        { id: 'support', label: 'Support person present', type: 'text' },
+        { id: 'comment', label: 'Comment', type: 'textarea' }
+      ] }
+    ]
+  },
+
+  // Quantitative blood loss by weighing (gravimetric): 1 g = 1 mL. Skills Day: pads A–D from the station.
   qbl: {
     title: 'Quantitative Blood Loss (QBL)',
-    intro: 'Weigh each blood-soaked item. Wet weight (g) − dry weight (g) = blood loss (mL); 1 gram = 1 mL. Add the items for this check, then add the earlier QBL for the cumulative total.',
+    intro: 'Weigh each soiled pad. Soiled weight (g) − clean (dry) weight (g) = blood loss (mL); 1 gram = 1 mL. Add the pads for the cumulative QBL.',
     sections: [
-      { id: 'i1', title: 'Item 1', fields: [
-        { id: 'item', label: 'Item', type: 'select', options: ['Underpad (chux)', 'Peri pad', 'Lap sponge', 'Gauze', 'Linen', 'Other'] },
-        { id: 'wet', label: 'Wet weight (g)', type: 'number', min: 0 },
-        { id: 'dry', label: 'Dry weight (g)', type: 'number', min: 0 },
+      { id: 'pa', title: 'Pad A', fields: [
+        { id: 'wet', label: 'Soiled (wet) weight (g)', type: 'number', min: 0 },
+        { id: 'dry', label: 'Clean (dry) weight (g)', type: 'number', min: 0 },
         { id: 'ml', label: 'Blood loss (mL)', type: 'number', min: 0 }
       ] },
-      { id: 'i2', title: 'Item 2', fields: [
-        { id: 'item', label: 'Item', type: 'select', options: ['Underpad (chux)', 'Peri pad', 'Lap sponge', 'Gauze', 'Linen', 'Other'] },
-        { id: 'wet', label: 'Wet weight (g)', type: 'number', min: 0 },
-        { id: 'dry', label: 'Dry weight (g)', type: 'number', min: 0 },
+      { id: 'pb', title: 'Pad B', fields: [
+        { id: 'wet', label: 'Soiled (wet) weight (g)', type: 'number', min: 0 },
+        { id: 'dry', label: 'Clean (dry) weight (g)', type: 'number', min: 0 },
         { id: 'ml', label: 'Blood loss (mL)', type: 'number', min: 0 }
       ] },
-      { id: 'i3', title: 'Item 3 (if used)', fields: [
-        { id: 'item', label: 'Item', type: 'select', options: ['Underpad (chux)', 'Peri pad', 'Lap sponge', 'Gauze', 'Linen', 'Other'] },
-        { id: 'wet', label: 'Wet weight (g)', type: 'number', min: 0 },
-        { id: 'dry', label: 'Dry weight (g)', type: 'number', min: 0 },
+      { id: 'pc', title: 'Pad C', fields: [
+        { id: 'wet', label: 'Soiled (wet) weight (g)', type: 'number', min: 0 },
+        { id: 'dry', label: 'Clean (dry) weight (g)', type: 'number', min: 0 },
+        { id: 'ml', label: 'Blood loss (mL)', type: 'number', min: 0 }
+      ] },
+      { id: 'pd', title: 'Pad D', fields: [
+        { id: 'wet', label: 'Soiled (wet) weight (g)', type: 'number', min: 0 },
+        { id: 'dry', label: 'Clean (dry) weight (g)', type: 'number', min: 0 },
         { id: 'ml', label: 'Blood loss (mL)', type: 'number', min: 0 }
       ] },
       { id: 'tot', title: 'Totals', fields: [
-        { id: 'check', label: 'QBL this check (mL)', type: 'number', min: 0 },
-        { id: 'prior', label: 'Earlier QBL (mL) — from the OR record', type: 'number', min: 0 },
-        { id: 'cumulative', label: 'Cumulative QBL (mL)', type: 'number', min: 0 },
+        { id: 'cumulative', label: 'Cumulative QBL — pads A–D (mL)', type: 'number', min: 0 },
         { id: 'action', label: 'Action', type: 'select', options: ['Within expected range — continue monitoring', 'Notified charge nurse', 'Notified provider'] },
         { id: 'comment', label: 'Comment', type: 'textarea' }
       ] }

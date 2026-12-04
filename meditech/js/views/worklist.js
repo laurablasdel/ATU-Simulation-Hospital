@@ -51,6 +51,7 @@
     formItem('pews', 'Pediatric Early Warning Score (PEWS)', 'Q4HOURS', 4 * H);
     formItem('flacc', 'FLACC Pain Assessment', 'Q4HOURS', 4 * H);
     formItem('pp-fundal', 'Postpartum Fundus and Lochia Check', 'Q15MIN', 15 * MIN);
+    formItem('bubble-he', 'Postpartum Assessment (BUBBLE-HE)', 'Q15MIN', 15 * MIN);
     formItem('qbl', 'Quantitative Blood Loss (QBL)', 'Q15MIN', 15 * MIN);
     [['iv-insert', 'Peripheral IV Insertion'], ['foley-insert', 'Indwelling Urinary Catheter Insertion'], ['preop-checklist', 'Pre-Operative Checklist']].forEach(([id, name]) => {
       if (forms.includes(id)) list.push({ key: 'form:' + id, formId: id, name, freq: 'ONCE — when done', ms: 24 * H, prn: true, tab: 'assess', kind: 'form' });

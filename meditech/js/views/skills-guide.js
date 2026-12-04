@@ -20,7 +20,7 @@
   const STATIONS = C.skillsStations;
   const ROT = C.skillsRotation;
   const GROUPS = Object.keys(ROT);
-  const MOM = 'l2-mom', BABY = 'l2-baby';
+  const MOM = 'l2-mom', PEDS = ['l2-peds1', 'l2-peds2', 'l2-peds3'], ALL_PIDS = [MOM].concat(PEDS);
   const PT = id => (window.SIM_PATIENTS || []).find(x => x.id === id);
   const ptName = id => { const p = PT(id); return p ? `${p.name.last}, ${p.name.first}` : id; };
   const chart = (pid, tab) => `#/patient/${pid}/${tab}`;
@@ -78,35 +78,33 @@
     { sel: '.tb-menu:not([hidden]) a[href$="/mar"]', when: () => onPt(pid) },
     { sel: DOC_CARET, when: () => onPt(pid) }, { sel: ROW(pid) }, { sel: HOME }];
 
-  const openTask = (sid, pid, extra) => ({
-    id: sid + '-open', pid, title: `Open ${PT(pid).name.first}'s chart`,
+  // Open-the-chart task. A station with several charts (Peds) passes its own task id; it is then checked per chart.
+  const openTask = (sid, pid, extra, tid) => ({
+    id: tid || sid + '-open', pid, title: `Open ${PT(pid).name.first}'s chart`,
     how: `On the <strong>PCS Status Board</strong>, find <strong>${esc(ptName(pid))}</strong> — MRN <strong>${esc(PT(pid).mrn)}</strong>, DOB <strong>${esc(U.fmtDOB(PT(pid).dob))}</strong> — and double-click the row (or select it, then <strong>Open Chart</strong>).${extra || ''}`
-      + hint('There are <strong>two Romanoffs</strong> on the board. Always match two identifiers (name + MRN or date of birth) before you chart.'),
+      + hint('There are <strong>several Romanoff charts</strong> on the board: Natasha, and Anastasia at three ages. Always match two identifiers (name + MRN or date of birth) before you chart.'),
     show: [{ sel: ROW(pid) }, { sel: HOME }],
-    done: st => !!(st.opened || {})[sid]
+    done: st => !!(st.opened || {})[tid ? `${sid}:${pid}` : sid]
   });
 
   /* ---------- Station content ---------- */
   const CONTENT = {
     iv: {
       pid: MOM,
-      scene: '<strong>Before surgery, Labor &amp; Delivery.</strong> Natasha Romanoff, 34, is NPO for her scheduled cesarean birth. She does <strong>not</strong> have an IV yet. Start her IV, hang her maintenance fluid, then give her pre-op antibiotic as an IV piggyback.<br><strong>Practice bags:</strong> both bags at the station are <strong>250 mL and unlabeled</strong>. The <strong>practice labels on the MAR</strong> tell you which bag is which — scan them before you hang each bag.',
+      scene: '<strong>Before surgery, Labor &amp; Delivery.</strong> Natasha Romanoff, 34, is NPO for her scheduled cesarean birth. She has a <strong>20 gauge IV in her left forearm</strong> from admission (saline locked). <strong>Part 1:</strong> hang her maintenance fluid on that IV and give her pre-op antibiotic as an IV piggyback. <strong>Part 2:</strong> start the second, 18 gauge IV anesthesia ordered.<br><strong>Practice bags:</strong> both bags are <strong>250 mL and unlabeled</strong>. The <strong>practice labels on the MAR</strong> tell you which bag is which — scan them before you hang each bag.',
       keys: { 'iv-insert': ['form:iv-insert'] },
       labels: { 'iv-lr': ['l2-lr'], 'iv-ivpb': ['l2-cefazolin'] },
+      parts: [
+        { label: 'Part 1 of 2: IV fluids and IVPB', room: 'Dean 205', tasks: ['iv-open', 'iv-lr', 'iv-ivpb'] },
+        { label: 'Part 2 of 2: IV start', room: 'Dean 220 (Skills Lab)', tasks: ['iv-insert'] }
+      ],
       tasks: [
         openTask('iv', MOM),
-        { id: 'iv-insert', pid: MOM, title: 'Start the IV and document it',
-          how: 'Start the 18 gauge IV at the station. Then select <strong>Document</strong> (the Worklist), check <strong>Peripheral IV Insertion</strong>, select <strong>Document</strong>, and chart what you did:'
-            + vals(['Indication, device, gauge, and site', 'Number of attempts and who inserted it (you, SN)', 'Skin prep, blood return, flush, and patency', 'Site assessment and dressing — was it labeled?', 'How the patient tolerated it'])
-            + 'Then select <strong>Sign &amp; Save</strong>.'
-            + hint('Check the order for the gauge anesthesia asked for. Chart the site where you actually placed the IV.'),
-          show: worklistSteps(MOM, 'form:iv-insert'),
-          done: formDone(MOM, 'iv-insert') },
         { id: 'iv-lr', pid: MOM, title: 'Hang the lactated Ringer\'s on the MAR',
-          how: 'Select <strong>Document ▾ → Mar</strong>. Tap the <strong>wristband</strong> practice label first, then the <strong>lactated Ringer\'s</strong> label. Choose <strong>Started / hung</strong>, confirm the ordered rate, choose the site of the IV you just started, then <strong>Save</strong> and <strong>Document</strong>.'
+          how: 'Select <strong>Document ▾ → Mar</strong>. Tap the <strong>wristband</strong> practice label first, then the <strong>lactated Ringer\'s</strong> label. Choose <strong>Started / hung</strong>, confirm the ordered rate, choose the site of her <strong>existing IV</strong>, then <strong>Save</strong> and <strong>Document</strong>.'
             + '<br>Then program the LR on the practice pump. Keep the pump tab open — you will use it again for the piggyback.'
             + pumpBtn('Open the IV pump')
-            + hint('The rate is in the order (250 mL bag at 125 mL/hr). This is the primary (main) line that the piggyback will run into. The bag has no label — the LR practice label on the MAR is how you identify it. On the pump, the pump’s own checklist walks you through each key.'),
+            + hint('The rate is in the order (250 mL bag at 125 mL/hr). Her 20 gauge IV is in the <strong>left forearm</strong> (see the Nursing Admission Note under <strong>Provider Notes</strong>). This is the primary (main) line that the piggyback will run into. The bag has no label — the LR practice label on the MAR is how you identify it. On the pump, the pump’s own checklist walks you through each key.'),
           show: marSteps(MOM, '.tut-label[data-med="l2-lr"]'),
           done: () => own(MOM, 'mar').some(e => e.data.medId === 'l2-lr' && /Started/.test(e.data.action || '')) },
         { id: 'iv-ivpb', pid: MOM, title: 'Give the cefazolin IVPB on the MAR',
@@ -114,7 +112,14 @@
             + pumpBtn('Back to the IV pump')
             + hint('The piggyback runs into the LR line, so the site is the same IV. Read the order instructions: the bag volume and how long it runs. What pump rate (mL/hr) do you set? Put the volume, time, and rate in the <strong>Comment</strong>. Hang the piggyback higher than the primary bag. Rights of medication administration: right patient, drug, dose, route, time — and right documentation.'),
           show: marSteps(MOM, '.tut-label[data-med="l2-cefazolin"]'),
-          done: () => own(MOM, 'mar').some(e => e.data.medId === 'l2-cefazolin' && e.data.action === 'Given') }
+          done: () => own(MOM, 'mar').some(e => e.data.medId === 'l2-cefazolin' && e.data.action === 'Given') },
+        { id: 'iv-insert', pid: MOM, title: 'Start the second IV and document it',
+          how: 'Start the 18 gauge IV at the station. Then select <strong>Document</strong> (the Worklist), check <strong>Peripheral IV Insertion</strong>, select <strong>Document</strong>, and chart what you did:'
+            + vals(['Indication, device, gauge, and site', 'Number of attempts and who inserted it (you, SN)', 'Skin prep, blood return, flush, and patency', 'Site assessment and dressing — was it labeled?', 'How the patient tolerated it'])
+            + 'Then select <strong>Sign &amp; Save</strong>.'
+            + hint('Check the order for the gauge anesthesia asked for. Her left forearm already has the 20 gauge IV — chart the site where you actually placed this one.'),
+          show: worklistSteps(MOM, 'form:iv-insert'),
+          done: formDone(MOM, 'iv-insert') }
       ]
     },
     surg: {
@@ -129,9 +134,9 @@
                     'She removed her <strong>earrings and a hair clip</strong>; they are bagged and labeled for her mother. She wore <strong>glasses</strong> (no contacts), no dentures, no nail polish.',
                     'She did her <strong>CHG wipes at 0600</strong> and is in a hospital gown.',
                     'Pre-op vital signs now: T <strong>98.4 °F</strong>, HR <strong>88</strong>, RR <strong>16</strong>, BP <strong>122/76</strong>, SpO₂ <strong>99%</strong> room air, FHR <strong>145</strong>, pain <strong>0</strong>.',
-                    'Her mother is with Anastasia on Pediatrics; she will come to the L&amp;D waiting room.'])
+                    'Her mother is caring for Anastasia at home; she will come to the L&amp;D waiting room after surgery.'])
             + 'Then select <strong>Sign &amp; Save</strong>.'
-            + hint('Consents are under <strong>Other Clinical → Documents</strong>. Labs are under <strong>Diagnostics</strong>. Allergies are in the side panel — what precaution does her allergy need in the OR? The antibiotic time is on the <strong>MAR</strong> (if you have not been to the IV station yet, chart what the MAR shows).'),
+            + hint('Consents are under <strong>Other Clinical → Documents</strong>. Labs are under <strong>Diagnostics</strong>. Her IV access is in the Nursing Admission Note and on the Worklist. Allergies are in the side panel — what precaution does her allergy need in the OR? The antibiotic time is on the <strong>MAR</strong> (if you have not been to the IV station yet, chart what the MAR shows).'),
           show: worklistSteps(MOM, 'form:preop-checklist'),
           done: formDone(MOM, 'preop-checklist') }
       ]
@@ -158,50 +163,74 @@
     },
     ob: {
       pid: MOM,
-      scene: '<strong>Recovery — 1 hour after birth.</strong> Natasha had her cesarean birth an hour ago; her baby girl is healthy and skin-to-skin. The OR record shows a QBL of <strong>650 mL</strong>. Do her 1-hour fundus and lochia check and weigh her pads.',
-      keys: { 'ob-fundal': ['form:pp-fundal'], 'ob-qbl': ['form:qbl'] },
+      scene: '<strong>Recovery — 1 hour after birth.</strong> Natasha had her cesarean birth an hour ago; her baby girl is healthy and skin-to-skin. Do her postpartum assessment (<strong>BUBBLE-HE</strong>). The OR team saved her soiled pads, labeled <strong>A–D</strong>: weigh them for her QBL.',
+      keys: { 'ob-bubble': ['form:bubble-he'], 'ob-qbl': ['form:qbl'] },
       tasks: [
         openTask('ob', MOM),
-        { id: 'ob-fundal', pid: MOM, title: 'Chart the fundal check',
-          how: 'Do the fundal check on the manikin. Then, on the Worklist, check <strong>Postpartum Fundus and Lochia Check</strong>, select <strong>Document</strong>, and chart what you found. If the station cannot show it, use these findings:'
-            + vals(['Fundus firm, <strong>at the umbilicus</strong>, midline; no massage needed', 'Lochia dark red, a <strong>6 cm</strong> stain on the pad in 15 minutes, no clots, normal odor', 'Foley draining; abdominal dressing clean, dry, and intact'])
+        { id: 'ob-bubble', pid: MOM, title: 'Chart the BUBBLE-HE assessment',
+          how: 'Assess her on the manikin, using your BUBBLE-HE reference sheet. Then, on the Worklist, check <strong>Postpartum Assessment (BUBBLE-HE)</strong>, select <strong>Document</strong>, and chart every letter. If the station cannot show a finding, use these:'
+            + vals(['<strong>B</strong>reasts: soft; nipples intact and everted; no tenderness; baby went to breast once',
+                    '<strong>U</strong>terus: firm, <strong>at the umbilicus</strong>, midline; no massage needed',
+                    '<strong>B</strong>ladder: Foley draining clear yellow urine',
+                    '<strong>B</strong>owel: bowel sounds hypoactive; no flatus yet',
+                    '<strong>L</strong>ochia: dark red, a <strong>6 cm</strong> stain on the pad in 15 minutes, no clots, normal odor',
+                    '<strong>E</strong>: low transverse incision under a dressing that is clean, dry, and intact; no redness, swelling, bruising, or drainage around it',
+                    '<strong>H</strong>: no calf pain, redness, warmth, or swelling; SCDs on; no hemorrhoids',
+                    '<strong>E</strong>motional: tearful and happy, holding her baby skin-to-skin; her mother is at the bedside'])
             + 'Then select <strong>Sign &amp; Save</strong>.'
-            + hint('Support the lower uterine segment with one hand while you palpate with the other. Fundal height is charted in fingerbreadths (cm) above or below the umbilicus.'),
-          show: worklistSteps(MOM, 'form:pp-fundal'),
-          done: formDone(MOM, 'pp-fundal') },
-        { id: 'ob-qbl', pid: MOM, title: 'Weigh the pads and chart the QBL',
-          how: 'Weigh the soiled items at the station. If there is no scale, use these weights:'
-            + vals(['Underpad (chux): wet <strong>248 g</strong>, dry <strong>62 g</strong>', 'Peri pad: wet <strong>62 g</strong>, dry <strong>18 g</strong>'])
-            + 'On the Worklist, check <strong>Quantitative Blood Loss (QBL)</strong>, select <strong>Document</strong>, and enter each item, the QBL for this check, the earlier QBL, and the cumulative QBL. Then select <strong>Sign &amp; Save</strong>.'
-            + hint('Wet weight − dry weight = blood loss, and <strong>1 g = 1 mL</strong>. Cumulative QBL = the OR QBL + this check. Check the order: at what cumulative QBL do you call the provider?'),
+            + hint('After a cesarean, the <strong>E</strong> is the incision: check it with <strong>REEDA</strong> (redness, edema, ecchymosis, discharge, approximation). Support the lower uterine segment with one hand while you palpate the fundus with the other. Fundal height is charted in fingerbreadths (cm) above or below the umbilicus.'),
+          show: worklistSteps(MOM, 'form:bubble-he'),
+          done: formDone(MOM, 'bubble-he') },
+        { id: 'ob-qbl', pid: MOM, title: 'Weigh pads A–D and chart the QBL',
+          how: 'Weigh each soiled pad (A, B, C, D) at the station, and get its clean (dry) weight. On the Worklist, check <strong>Quantitative Blood Loss (QBL)</strong>, select <strong>Document</strong>, and enter each pad, the cumulative QBL, and your action. Then select <strong>Sign &amp; Save</strong>.'
+            + hint('Soiled weight − clean (dry) weight = blood loss, and <strong>1 g = 1 mL</strong>. Add pads A–D for the cumulative QBL. Check her order: at what cumulative QBL do you call the provider?'),
           show: worklistSteps(MOM, 'form:qbl'),
           done: formDone(MOM, 'qbl') }
       ]
     },
     peds: {
-      pid: BABY,
-      scene: '<strong>Pediatrics, same morning.</strong> Anastasia Romanoff, 7 months, is day 4 of RSV bronchiolitis. Her grandmother is holding her. You were just told her mom, Natasha, is in surgery — be sure you chart on the right Romanoff.',
-      keys: { 'peds-pews': ['form:pews'], 'peds-flacc': ['form:flacc'] },
-      tasks: [
-        openTask('peds', BABY, ' <strong>Not</strong> Natasha — this is her 7-month-old daughter.'),
-        { id: 'peds-pews', pid: BABY, title: 'Score and chart her PEWS',
-          how: 'Assess Anastasia at the station. On the Worklist, check <strong>Pediatric Early Warning Score (PEWS)</strong>, select <strong>Document</strong>, and pick the description that fits in each category. Bedside findings:'
-            + vals(['Awake, <strong>irritable</strong>, calms when her grandmother holds her', 'Pink; capillary refill <strong>2 seconds</strong>; HR <strong>158</strong>', 'RR <strong>64</strong> with mild subcostal retractions (using accessory muscles); oxygen <strong>1 L/min</strong> nasal cannula; SpO₂ 94%', 'No nebulizer treatments; no vomiting'])
-            + 'Chart what you would do next in <strong>Action taken</strong>, then select <strong>Sign &amp; Save</strong>.'
-            + hint('Compare her respiratory rate with the normal range for her age (in the H&amp;P under <strong>Provider Notes</strong>). How many breaths above normal is she? Then check the PEWS order for when to notify the provider.'),
-          show: worklistSteps(BABY, 'form:pews'),
-          done: formDone(BABY, 'pews') },
-        { id: 'peds-flacc', pid: BABY, title: 'Score and chart her FLACC',
-          how: 'Observe her for 1–5 minutes. On the Worklist, check <strong>FLACC Pain Assessment</strong>, select <strong>Document</strong>, and score each category. Bedside findings:'
-            + vals(['Occasional frown', 'Legs relaxed', 'Squirming and shifting', 'Whimpering', 'Settles when her grandmother rocks and talks to her'])
-            + 'Chart your comfort measures, then select <strong>Sign &amp; Save</strong>.'
-            + hint('FLACC is for children who cannot tell you their pain (2 months to 7 years). Each category scores 0, 1, or 2. Her acetaminophen order says when a FLACC score calls for medication.'),
-          show: worklistSteps(BABY, 'form:flacc'),
-          done: formDone(BABY, 'flacc') }
-      ]
+      pid: PEDS[0], pids: PEDS,
+      scene: '<strong>Pediatrics — Anastasia Romanoff through the years.</strong> Natasha\'s adopted daughter has <strong>three charts</strong>, one for each scenario, and she is older in each one. Do as many scenarios as time allows (<strong>up to 3</strong>). Scenario 1 is required; 2 and 3 are next if you have time.',
+      keys: {}, tasks: []
     }
   };
+  // Peds: three scenarios, each = open that chart, PEWS, FLACC.
+  const PEDS_SCEN = [
+    { age: '7 weeks', dx: 'pyloric stenosis',
+      pews: ['Crying and <strong>not easily consoled</strong> by her mother', 'Capillary refill <strong>3 seconds</strong>; HR <strong>180</strong>', 'RR <strong>57</strong>', 'No nebulizers; no vomiting after surgery (she has not had surgery yet)', 'Her mother is tearful and says she is worried about her daughter'],
+      flacc: ['Occasional grimace', 'Legs tense and restless', 'Squirming', 'Crying steadily', 'Difficult to console, even when her mother holds her'] },
+    { age: '4 years', dx: 'gastroenteritis',
+      pews: ['Alert, watching a movie; answers questions and responds as expected for her age', 'Skin pink; capillary refill <strong>2 seconds</strong>; HR <strong>90</strong>', 'Breathing unlabored; RR <strong>24</strong>', 'No nebulizers; no vomiting since admission', 'Her family has no concerns right now'],
+      flacc: ['Relaxed face, smiles at the movie', 'Legs relaxed', 'Lying quietly', 'No crying or complaints', 'Content'] },
+    { age: '10 years', dx: 'AML (leukemia), receiving chemotherapy',
+      pews: ['<strong>Anxious and irritable</strong>', 'Skin <strong>mottled</strong>; capillary refill <strong>3 seconds</strong>; HR <strong>130</strong>', 'RR <strong>35</strong>', 'Temperature <strong>39 °C</strong>', 'No nebulizers; no vomiting'],
+      flacc: ['Frowning', 'Legs restless', 'Shifting in bed', 'Occasionally says she feels awful', 'Settles a little when her mother talks to her and holds her hand'] }
+  ];
+  PEDS_SCEN.forEach((sc, i) => {
+    const pid = PEDS[i], n = i + 1, opt = i > 0;
+    const tag = `Scenario ${n} (${sc.age})`;
+    CONTENT.peds.keys[`peds${n}-pews`] = ['form:pews'];
+    CONTENT.peds.keys[`peds${n}-flacc`] = ['form:flacc'];
+    CONTENT.peds.tasks.push(
+      Object.assign(openTask('peds', pid, ` This is <strong>Scenario ${n}</strong>: Anastasia at <strong>${sc.age}</strong>, ${sc.dx}.`, `peds${n}-open`), { title: `${tag}: open her chart`, optional: opt }),
+      { id: `peds${n}-pews`, pid, optional: opt, title: `${tag}: score and chart her PEWS`,
+        how: `On the Worklist, check <strong>Pediatric Early Warning Score (PEWS)</strong>, select <strong>Document</strong>, and pick the description that fits in each category. Bedside findings:`
+          + vals(sc.pews)
+          + 'Chart what you would do next in <strong>Action taken</strong>, then select <strong>Sign &amp; Save</strong>.'
+          + hint('Compare her heart rate and respiratory rate with the normal ranges for <strong>her age</strong> (in the H&amp;P under <strong>Provider Notes</strong>). Score the highest description that fits in each category. Then check the PEWS order for when to notify the provider.'),
+        show: worklistSteps(pid, 'form:pews'),
+        done: formDone(pid, 'pews') },
+      { id: `peds${n}-flacc`, pid, optional: opt, title: `${tag}: score and chart her FLACC`,
+        how: `Observe her for 1–5 minutes. On the Worklist, check <strong>FLACC Pain Assessment</strong>, select <strong>Document</strong>, and score each category. Bedside findings:`
+          + vals(sc.flacc)
+          + 'Chart your comfort measures, then select <strong>Sign &amp; Save</strong>.'
+          + hint('Each FLACC category scores 0, 1, or 2 (Face, Legs, Activity, Cry, Consolability).'),
+        show: worklistSteps(pid, 'form:flacc'),
+        done: formDone(pid, 'flacc') });
+  });
   const ALL_TASKS = Object.keys(CONTENT).flatMap(sid => CONTENT[sid].tasks.map(t => Object.assign({ sid }, t)));
+  // Required tasks count toward progress and completion; optional ones (Peds scenarios 2 and 3) are recorded when done.
+  const REQ_TASKS = ALL_TASKS.filter(t => !t.optional);
 
   /* ---------- Per-student progress (kept on this device; also in Blackboard when run as SCORM) ---------- */
   const key = () => `${C.storagePrefix}.skills.${lc((Store.session() || {}).name || 'guest')}`;
@@ -222,7 +251,7 @@
     const sig = done + JSON.stringify(state);
     if (sig === lmsSent) return;
     lmsSent = sig;
-    LMS.progress(done, ALL_TASKS.length, state);
+    LMS.progress(done, REQ_TASKS.length, state);
   }
 
   const route = st => (ROT[st.group] || []).map(([sid, start]) => ({ sid, start, end: addMin(start, STATIONS[sid].minutes), s: STATIONS[sid], c: CONTENT[sid] }));
@@ -233,7 +262,7 @@
 
   // Which tasks are open now: the current station's (and for IV, the current part's); after the last station, anything unfinished.
   function openTasks(st) {
-    if (finished(st)) return ALL_TASKS.filter(t => !st.doneAt[t.id]);
+    if (finished(st)) return REQ_TASKS.filter(t => !st.doneAt[t.id]);
     const cur = here(st);
     if (!cur) return [];
     let list = ALL_TASKS.filter(t => t.sid === cur.sid);
@@ -245,12 +274,15 @@
     let changed = false;
     // A station's "open the chart" task counts when the student opens the right chart while at that station.
     const cur = here(st);
-    if (cur && App.current && App.current.id === cur.c.pid && !st.opened[cur.sid]) { st.opened[cur.sid] = Date.now(); changed = true; }
+    if (cur && App.current && (cur.c.pids || [cur.c.pid]).includes(App.current.id)) {
+      const k = cur.c.pids ? `${cur.sid}:${App.current.id}` : cur.sid;
+      if (!st.opened[k]) { st.opened[k] = Date.now(); changed = true; }
+    }
     ALL_TASKS.forEach(t => {
       if (!st.doneAt[t.id] && t.done(st)) { st.doneAt[t.id] = Date.now(); changed = true; }
     });
     if (changed) save(st);
-    return ALL_TASKS.filter(t => st.doneAt[t.id]).length;
+    return REQ_TASKS.filter(t => st.doneAt[t.id]).length;
   }
 
   /* ---------- Panel ---------- */
@@ -288,7 +320,7 @@
     const cur = open[0];
     return `<ol class="tut-list">${(showAll ? tasks : tasks).map(t => {
       const ok = !!st.doneAt[t.id], isCur = cur === t;
-      return `<li class="${ok ? 'tut-done' : isCur ? 'tut-cur' : ''}"><div class="tut-t"><span class="tut-mark" aria-hidden="true">${ok ? '✔' : ''}</span>${esc(t.title)}${finished(st) ? ` <span class="muted small">(${esc(STATIONS[t.sid].name)})</span>` : ''}</div>
+      return `<li class="${ok ? 'tut-done' : isCur ? 'tut-cur' : ''}"><div class="tut-t"><span class="tut-mark" aria-hidden="true">${ok ? '✔' : ''}</span>${esc(t.title)}${t.optional ? ' <span class="muted small">(if time allows)</span>' : ''}${finished(st) ? ` <span class="muted small">(${esc(STATIONS[t.sid].name)})</span>` : ''}</div>
         ${isCur ? `<div class="tut-how">${t.how}</div><button type="button" class="btn btn-sm tut-show" data-show="${t.id}">👀 Show me</button>` : ''}</li>`;
     }).join('')}</ol>`;
   }
@@ -296,7 +328,7 @@
   function body(st) {
     if (!st.group) return groupPicker(st);
     if (finished(st)) {
-      const left = ALL_TASKS.filter(t => !st.doneAt[t.id]);
+      const left = REQ_TASKS.filter(t => !st.doneAt[t.id]);
       return `${routeStrip(st)}<div class="tut-complete"><strong>Skills day complete!</strong> You finished all ${route(st).length} stations.
         ${left.length ? ` ${left.length} task${left.length > 1 ? 's were' : ' was'} not charted — finish ${left.length > 1 ? 'them' : 'it'} below only if your instructor tells you to.` : ''}
         ${window.LMS && LMS.available ? '<br>Your progress has been recorded in Blackboard.' : ''}
@@ -319,15 +351,16 @@
     if (c.parts) {
       const pi = ivPart(st), part = c.parts[pi];
       shown = tasks.filter(t => part.tasks.includes(t.id));
-      partHtml = `<div class="sg-part"><strong>${esc(part.label)}</strong> · 📍 ${esc(part.room)} · ${esc(part.faculty)}</div>`
-        + (pi === 1 ? `<div class="sg-moved">✔ Part 1 (IVPB) charted. <strong>Walk to ${esc(part.room)}</strong> for the IV start.</div>` : '');
+      partHtml = `<div class="sg-part"><strong>${esc(part.label)}</strong> · 📍 ${esc(part.room)} · ${esc(part.faculty || r.s.faculty)}</div>`
+        + (pi === 1 ? `<div class="sg-moved">✔ Part 1 (IV fluids and IVPB) charted. <strong>Walk to ${esc(part.room)}</strong> for the IV start.</div>` : '');
     }
-    const allDone = tasks.every(t => st.doneAt[t.id]);
+    const allDone = tasks.filter(t => !t.optional).every(t => st.doneAt[t.id]);
+    const moreOpt = allDone && tasks.some(t => t.optional && !st.doneAt[t.id]);
     const nextLabel = nextR ? `Go to next station: ${esc(nextR.s.name)}` : 'Finish skills day';
     return `${routeStrip(st)}${stationHead(r, st)}
       <div class="sg-scene">${c.scene}</div>${partHtml}
       ${taskList(st, shown)}
-      ${allDone ? `<div class="sg-alldone">✔ All ${esc(r.s.name)} charting is done.</div>` : ''}
+      ${allDone ? `<div class="sg-alldone">✔ All required ${esc(r.s.name)} charting is done.${moreOpt ? ' Keep going with the next scenario if you have time.' : ''}</div>` : ''}
       <button type="button" class="btn ${allDone ? 'btn-primary' : ''} btn-block sg-nextbtn" data-tut="leave">${nextLabel} →</button>`;
   }
 
@@ -347,9 +380,9 @@
       el.innerHTML = `<button type="button" class="tut-pill" data-tut="expand" aria-label="Show skills day guide">🧭 ${esc(TITLE)} · ${esc(label)}</button>`;
     } else {
       el.innerHTML = `<aside class="tut sg" aria-label="Skills day guide">
-        <div class="tut-h"><strong>🧭 ${esc(TITLE)}</strong><span class="tut-count">${st.group ? 'Group ' + esc(st.group) + ' · ' : ''}${n}/${ALL_TASKS.length}</span>
+        <div class="tut-h"><strong>🧭 ${esc(TITLE)}</strong><span class="tut-count">${st.group ? 'Group ' + esc(st.group) + ' · ' : ''}${n}/${REQ_TASKS.length}</span>
           <button type="button" class="tut-min" data-tut="collapse" aria-label="Hide guide">–</button></div>
-        <div class="tut-bar"><span style="width:${Math.round(100 * n / ALL_TASKS.length)}%"></span></div>
+        <div class="tut-bar"><span style="width:${Math.round(100 * n / REQ_TASKS.length)}%"></span></div>
         ${body(st)}
         <div class="tut-foot"><button type="button" class="tut-link" data-tut="summary">Grading report</button><button type="button" class="tut-link" data-tut="reset">Start over</button></div>
       </aside>`;
@@ -374,22 +407,22 @@
       const r = current(st); st.arrived[r.sid] = Date.now(); save(st);
       // Start the chart clock fresh for this station, so scheduled doses (the cefazolin) are due now, not late
       // because the chart was first opened at an earlier station. Charting already saved keeps its times.
-      Store.restartScenario(r.c.pid);
+      (r.c.pids || [r.c.pid]).forEach(pid => Store.restartScenario(pid));
       UI.toast(`Welcome to ${r.s.name}. Follow the steps in the guide.`);
       location.hash = '#/census'; App.render();
     });
     on('[data-tut="leave"]', () => {
       const r = current(st);
-      const missing = ALL_TASKS.filter(t => t.sid === r.sid && !st.doneAt[t.id]);
+      const missing = REQ_TASKS.filter(t => t.sid === r.sid && !st.doneAt[t.id]);
       const go = () => { st.left[r.sid] = Date.now(); st.idx += 1; save(st); location.hash = '#/census'; App.render(); };
       if (!missing.length) return go();
       UI.confirm('Leave this station?', `You have not charted: ${missing.map(t => t.title).join('; ')}. Leave ${r.s.name} anyway? These will show as not done on your report.`, go, 'Leave Station');
     });
-    on('[data-tut="reset"]', () => UI.confirm('Start Over', 'Erase all of your practice charting on both Romanoff charts, your group, and your station times, and start over?', () => {
-      [MOM, BABY].forEach(pid => { Store.saveDoc(pid, {}); Store.restartScenario(pid); });
+    on('[data-tut="reset"]', () => UI.confirm('Start Over', 'Erase all of your practice charting on the Romanoff charts, your group, and your station times, and start over?', () => {
+      ALL_PIDS.forEach(pid => { Store.saveDoc(pid, {}); Store.restartScenario(pid); });
       try { localStorage.removeItem(key()); } catch (e) { /* ignore */ }
       lmsSaved = null; lmsSent = '';
-      if (window.LMS && LMS.available) LMS.progress(0, ALL_TASKS.length, {});
+      if (window.LMS && LMS.available) LMS.progress(0, REQ_TASKS.length, {});
       location.hash = '#/census';
       App.render();
     }, 'Start Over'));
@@ -445,12 +478,13 @@
     const form = (pid, id, title) => section(title, own(pid, 'assess').filter(e => e.data.formId === id), d => Views.assess.detail(PT(pid), window.ASSESSMENT_FORMS[id], d));
     const mar = (id, title) => section(title, own(MOM, 'mar').filter(e => e.data.medId === id), d => fields(d, { action: 'Action', dose: 'Dose', route: 'Route', rate: 'Rate', site: 'Site', comment: 'Comment' })
       + (d.scan ? `<div><strong>Scan:</strong> patient ${esc(d.scan.patient || '—')}, medication ${esc(d.scan.med || '—')}</div>` : ''));
-    return '<h3>IV station</h3>' + mar('l2-cefazolin', 'Cefazolin 2 g IVPB (MAR)') + form(MOM, 'iv-insert', 'Peripheral IV insertion') + mar('l2-lr', 'Lactated Ringer\'s (MAR)')
+    return '<h3>IV station</h3>' + mar('l2-lr', 'Lactated Ringer\'s (MAR)') + mar('l2-cefazolin', 'Cefazolin 2 g IVPB (MAR)') + form(MOM, 'iv-insert', 'Second peripheral IV (18 gauge) insertion')
       + '<h3>Surgical station</h3>' + form(MOM, 'preop-checklist', 'Pre-operative checklist')
       + '<h3>Foley station</h3>' + form(MOM, 'foley-insert', 'Indwelling urinary catheter insertion')
       + section('Intake & Output', own(MOM, 'io'), d => fields(d, { kind: 'Type', cat: 'Category', amt: 'Amount (mL)', desc: 'Description' }))
-      + '<h3>OB station</h3>' + form(MOM, 'pp-fundal', 'Fundus and lochia check') + form(MOM, 'qbl', 'Quantitative blood loss')
-      + '<h3>Peds station</h3>' + form(BABY, 'pews', 'PEWS') + form(BABY, 'flacc', 'FLACC');
+      + '<h3>OB station</h3>' + form(MOM, 'bubble-he', 'Postpartum assessment (BUBBLE-HE)') + form(MOM, 'qbl', 'Quantitative blood loss (pads A–D)')
+      + '<h3>Peds station</h3>' + PEDS_SCEN.map((sc, i) => `<h4>Scenario ${i + 1}: Anastasia at ${esc(sc.age)} (MRN ${esc(PT(PEDS[i]).mrn)})${i ? ' — if time allowed' : ''}</h4>`
+        + form(PEDS[i], 'pews', 'PEWS') + form(PEDS[i], 'flacc', 'FLACC')).join('');
   }
 
   function summary() {
@@ -460,17 +494,17 @@
     const r = route(st);
     const stRows = r.map((x, i) => {
       const a = st.arrived[x.sid], l = st.left[x.sid];
-      const tasks = ALL_TASKS.filter(t => t.sid === x.sid);
+      const tasks = REQ_TASKS.filter(t => t.sid === x.sid);
       return `<tr><td>${i + 1}</td><td>${esc(x.s.name)}</td><td>${esc(x.s.room)}</td><td>${fmtClock(x.start)}–${fmtClock(x.end)}</td><td>${fmtTS(a)}</td><td>${fmtTS(l)}</td><td>${a && l ? esc(fmtDur(l - a)) : a ? 'In progress' : '—'}</td><td>${tasks.filter(t => st.doneAt[t.id]).length} of ${tasks.length}</td></tr>`;
     }).join('');
     const taskRows = r.flatMap(x => ALL_TASKS.filter(t => t.sid === x.sid)).map(t => {
       const a = st.arrived[t.sid], d = st.doneAt[t.id];
-      return `<tr><td>${d ? '✔' : '—'}</td><td>${esc(STATIONS[t.sid].name)}</td><td>${esc(t.title)}</td><td>${d ? esc(fmtTS(d)) : 'Not done'}</td><td>${d && a ? esc(fmtDur(d - a)) : '—'}</td></tr>`;
+      return `<tr><td>${d ? '✔' : '—'}</td><td>${esc(STATIONS[t.sid].name)}</td><td>${esc(t.title)}${t.optional ? ' (if time allowed)' : ''}</td><td>${d ? esc(fmtTS(d)) : t.optional ? 'Not done (optional)' : 'Not done'}</td><td>${d && a ? esc(fmtDur(d - a)) : '—'}</td></tr>`;
     }).join('');
     const html = `<h2 style="margin:0 0 4px">${esc(TITLE)} — ${finished(st) ? 'Completed' : 'Progress'}</h2>
-      <p style="margin:0 0 10px">${esc(C.hospitalName)} · Practice patients: ${esc(ptName(MOM))} (MRN ${esc(PT(MOM).mrn)}) and ${esc(ptName(BABY))} (MRN ${esc(PT(BABY).mrn)})</p>
+      <p style="margin:0 0 10px">${esc(C.hospitalName)} · Practice patients: ${esc(ptName(MOM))} (MRN ${esc(PT(MOM).mrn)}) and ${esc(ptName(PEDS[0]))} at three ages (Peds scenarios)</p>
       <p><strong>Student:</strong> ${esc(s.name || '')}${s.cred ? ', ' + esc(s.cred) : ''} · <strong>Group:</strong> ${esc(st.group || 'not chosen')}<br>
-        <strong>Printed:</strong> ${esc(new Date().toLocaleString('en-US'))}<br><strong>Tasks charted:</strong> ${n} of ${ALL_TASKS.length}</p>
+        <strong>Printed:</strong> ${esc(new Date().toLocaleString('en-US'))}<br><strong>Required tasks charted:</strong> ${n} of ${REQ_TASKS.length} · <strong>Extra Peds scenario tasks:</strong> ${ALL_TASKS.filter(t => t.optional && st.doneAt[t.id]).length} of ${ALL_TASKS.filter(t => t.optional).length}</p>
       <h3>Stations</h3>
       <table class="grid"><thead><tr><th>#</th><th>Station</th><th>Room</th><th>Scheduled</th><th>Arrived</th><th>Left</th><th>Time at station</th><th>Tasks</th></tr></thead><tbody>${stRows || '<tr><td colspan="8">No group chosen yet.</td></tr>'}</tbody></table>
       <h3>Tasks</h3>
