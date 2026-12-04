@@ -47,6 +47,14 @@
     formItem('gcs', 'Glasgow Coma Scale', 'Q12HOURS', 12 * H);
     formItem('braden', 'Braden Scale Assessment', 'DAILY', 24 * H);
     formItem('morse', 'Morse Fall Risk Assessment', 'DAILY', 24 * H);
+    // Level 2 Skills Day forms (procedures are charted when done, so they never show as overdue).
+    formItem('pews', 'Pediatric Early Warning Score (PEWS)', 'Q4HOURS', 4 * H);
+    formItem('flacc', 'FLACC Pain Assessment', 'Q4HOURS', 4 * H);
+    formItem('pp-fundal', 'Postpartum Fundus and Lochia Check', 'Q15MIN', 15 * MIN);
+    formItem('qbl', 'Quantitative Blood Loss (QBL)', 'Q15MIN', 15 * MIN);
+    [['iv-insert', 'Peripheral IV Insertion'], ['foley-insert', 'Indwelling Urinary Catheter Insertion'], ['preop-checklist', 'Pre-Operative Checklist']].forEach(([id, name]) => {
+      if (forms.includes(id)) list.push({ key: 'form:' + id, formId: id, name, freq: 'ONCE — when done', ms: 24 * H, prn: true, tab: 'assess', kind: 'form' });
+    });
     // As needed after a fall or other safety event (never shown as overdue).
     if (forms.includes('incident-report')) list.push({ key: 'form:incident-report', formId: 'incident-report', name: 'Incident Report', freq: 'PRN — after an event', ms: 24 * H, prn: true, tab: 'assess', kind: 'form' });
     if (p.orders.some(o => o.status === 'Active' && /I\s*&\s*O|intake/i.test(o.text))) list.push({ key: 'io', name: 'Intake and Output Measurement', freq: 'Q4HOURS', ms: 4 * H, tab: 'io', kind: 'tab' });
@@ -59,6 +67,8 @@
     list.push({ key: 'note:edu', name: 'Teaching: Patient/Family Education', freq: 'EOS', eos: true, ms: 12 * H, tab: 'notes', kind: 'note', noteType: 'Patient Education' });
     list.push({ key: 'careplan', name: 'Plan of Care Review', freq: 'DAILY', ms: 24 * H, tab: 'careplan', kind: 'tab' });
     list.push({ key: 'note:handoff', name: 'Handoff Communication', freq: 'EOS', eos: true, ms: 12 * H, tab: 'notes', kind: 'note', noteType: 'Handoff Report (I-PASS)' });
+    // A guided activity (Level 2 Skills Day) may limit the Worklist to the current station's items.
+    if (window.Tutorial && Tutorial.worklistFilter) return list.filter(it => Tutorial.worklistFilter(p, it));
     return list;
   }
 

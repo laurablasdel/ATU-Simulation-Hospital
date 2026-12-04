@@ -184,6 +184,205 @@ window.ASSESSMENT_FORMS = {
         { id: 'plan', label: 'Plan to prevent another event', type: 'textarea' }
       ] }
     ]
+  },
+
+  /* ---------- Level 2 Skills Day forms (skills-level2.html) ----------
+   * Students enter every value themselves: nothing is pre-filled and nothing is graded here.
+   * Faculty compare the saved entries with the Level 2 Skills Day answer key. */
+
+  // Peripheral IV insertion (MEDITECH Lines/Drains/Airways style).
+  'iv-insert': {
+    title: 'Peripheral IV Insertion',
+    intro: 'Document the peripheral IV you inserted. Fluids and medications are charted on the MAR, not here.',
+    sections: [
+      { id: 'ins', title: 'Insertion', fields: [
+        { id: 'indication', label: 'Indication', type: 'select', options: ['Surgery — additional access', 'IV fluids', 'IV medications', 'Blood products', 'Other'] },
+        { id: 'device', label: 'Device', type: 'select', options: ['Peripheral IV catheter', 'Midline catheter'] },
+        { id: 'gauge', label: 'Gauge', type: 'select', options: ['24 gauge', '22 gauge', '20 gauge', '18 gauge', '16 gauge'] },
+        { id: 'site', label: 'Site', type: 'select', options: ['Right hand', 'Left hand', 'Right forearm', 'Left forearm', 'Right antecubital', 'Left antecubital', 'Right upper arm', 'Left upper arm'] },
+        { id: 'attempts', label: 'Number of attempts', type: 'number', min: 1, max: 5 },
+        { id: 'by', label: 'Inserted by', type: 'text' },
+        { id: 'prep', label: 'Skin prep', type: 'select', options: ['Chlorhexidine (CHG)', 'Alcohol', 'Povidone-iodine'] },
+        { id: 'return', label: 'Blood return', type: 'radio', options: ['Yes', 'No'] },
+        { id: 'flush', label: 'Flushed with (solution and mL)', type: 'text' },
+        { id: 'patency', label: 'Patency', type: 'radio', options: ['Flushes without resistance', 'Resistance met', 'Swelling at site'] }
+      ] },
+      { id: 'dress', title: 'Site and Dressing', fields: [
+        { id: 'site', label: 'Site assessment', type: 'checks', wide: true, options: ['No redness', 'No swelling', 'No drainage', 'No pain or tenderness', 'Phlebitis', 'Infiltration'] },
+        { id: 'dressing', label: 'Dressing', type: 'select', options: ['Transparent semipermeable dressing', 'Gauze dressing'] },
+        { id: 'labeled', label: 'Dressing labeled (date, time, gauge, initials)', type: 'radio', options: ['Yes', 'No'] },
+        { id: 'secured', label: 'Tubing secured', type: 'radio', options: ['Yes', 'No'] }
+      ] },
+      { id: 'pt', title: 'Patient Response', fields: [
+        { id: 'tolerance', label: 'Patient tolerance and teaching', type: 'textarea' }
+      ] }
+    ]
+  },
+
+  // Pre-operative checklist (completed before transfer to the OR).
+  'preop-checklist': {
+    title: 'Pre-Operative Checklist',
+    intro: 'Complete before the patient leaves the unit for surgery. Check only what you verified.',
+    sections: [
+      { id: 'id', title: 'Identification and Consents', fields: [
+        { id: 'items', label: 'Verified', type: 'checks', wide: true, options: ['ID band on, 2 identifiers match', 'Allergy band on', 'Surgical consent signed', 'Anesthesia consent signed', 'Blood consent signed', 'History & physical on chart', 'Surgical site / procedure verified with patient'] },
+        { id: 'procedure', label: 'Procedure (as written on the consent)', type: 'text' }
+      ] },
+      { id: 'npo', title: 'NPO Status', fields: [
+        { id: 'solids', label: 'Last solid food (date/time)', type: 'text' },
+        { id: 'liquids', label: 'Last clear liquid (date/time)', type: 'text' }
+      ] },
+      { id: 'allergy', title: 'Allergies', fields: [
+        { id: 'list', label: 'Allergies and reactions', type: 'text' },
+        { id: 'precautions', label: 'Precautions', type: 'checks', wide: true, options: ['Latex precautions — OR notified', 'Latex-free supplies at bedside', 'None needed'] }
+      ] },
+      { id: 'labs', title: 'Labs', fields: [
+        { id: 'hgb', label: 'Hemoglobin (g/dL)', type: 'number', min: 0, max: 25 },
+        { id: 'plt', label: 'Platelets (×10³/µL)', type: 'number', min: 0, max: 1000 },
+        { id: 'type', label: 'Blood type and screen', type: 'text' }
+      ] },
+      { id: 'prep', title: 'Patient Preparation', fields: [
+        { id: 'items', label: 'Completed', type: 'checks', wide: true, options: ['Jewelry and piercings removed', 'Glasses / contacts removed', 'Dentures / partials removed (or none)', 'Nail polish removed', 'Hair pins removed', 'Hospital gown only', 'Voided or Foley in place', 'Pre-op skin prep (CHG) done', 'Valuables given to family'] },
+        { id: 'abx', label: 'Pre-op antibiotic (drug, dose, time given)', type: 'text' },
+        { id: 'iv', label: 'IV access (gauge, site)', type: 'text' }
+      ] },
+      { id: 'vs', title: 'Pre-Op Vital Signs', fields: [
+        { id: 'temp', label: 'Temperature (°F)', type: 'number', min: 90, max: 110 },
+        { id: 'hr', label: 'Heart rate', type: 'number', min: 0, max: 250 },
+        { id: 'rr', label: 'Respirations', type: 'number', min: 0, max: 80 },
+        { id: 'bp', label: 'Blood pressure', type: 'text' },
+        { id: 'spo2', label: 'SpO₂ (%)', type: 'number', min: 0, max: 100 },
+        { id: 'fhr', label: 'Fetal heart rate (bpm), if pregnant', type: 'number', min: 0, max: 250 },
+        { id: 'pain', label: 'Pain (0–10)', type: 'number', min: 0, max: 10 }
+      ] },
+      { id: 'handoff', title: 'Handoff', fields: [
+        { id: 'family', label: 'Family / support person location', type: 'text' },
+        { id: 'by', label: 'Checklist completed by', type: 'text' }
+      ] }
+    ]
+  },
+
+  // Indwelling urinary catheter insertion.
+  'foley-insert': {
+    title: 'Indwelling Urinary Catheter Insertion',
+    intro: 'Document the indwelling (Foley) catheter you inserted. Chart the urine returned on Intake & Output as well.',
+    sections: [
+      { id: 'pre', title: 'Before Insertion', fields: [
+        { id: 'indication', label: 'Indication', type: 'select', options: ['Surgery — perioperative', 'Acute urinary retention', 'Accurate I&O in critical illness', 'Comfort at end of life', 'Other'] },
+        { id: 'order', label: 'Provider order verified', type: 'radio', options: ['Yes', 'No'] },
+        { id: 'peri', label: 'Perineal care before insertion', type: 'radio', options: ['Yes', 'No'] }
+      ] },
+      { id: 'ins', title: 'Insertion', fields: [
+        { id: 'type', label: 'Catheter type', type: 'select', options: ['2-way, latex-free (silicone)', '2-way, latex', '3-way (irrigation)', 'Coude tip'] },
+        { id: 'size', label: 'Size', type: 'select', options: ['12 Fr', '14 Fr', '16 Fr', '18 Fr', '20 Fr'] },
+        { id: 'balloon', label: 'Balloon inflated with (mL sterile water)', type: 'number', min: 0, max: 30 },
+        { id: 'sterile', label: 'Sterile technique maintained', type: 'radio', options: ['Yes', 'No — catheter replaced'] },
+        { id: 'attempts', label: 'Number of attempts', type: 'number', min: 1, max: 5 },
+        { id: 'by', label: 'Inserted by', type: 'text' }
+      ] },
+      { id: 'urine', title: 'Urine Returned', fields: [
+        { id: 'amount', label: 'Amount (mL)', type: 'number', min: 0, max: 3000 },
+        { id: 'color', label: 'Color', type: 'select', options: ['Pale yellow', 'Yellow', 'Amber', 'Pink-tinged', 'Red', 'Brown'] },
+        { id: 'clarity', label: 'Clarity', type: 'select', options: ['Clear', 'Slightly cloudy', 'Cloudy', 'With sediment'] }
+      ] },
+      { id: 'after', title: 'After Insertion', fields: [
+        { id: 'secured', label: 'Catheter secured', type: 'select', options: ['Right inner thigh', 'Left inner thigh', 'Abdomen', 'Not secured'] },
+        { id: 'bag', label: 'Drainage bag below bladder, off the floor, tubing without loops', type: 'radio', options: ['Yes', 'No'] },
+        { id: 'tolerance', label: 'Patient tolerance and teaching', type: 'textarea' }
+      ] }
+    ]
+  },
+
+  // Postpartum fundus and lochia check (after a cesarean birth also includes the incision).
+  'pp-fundal': {
+    title: 'Postpartum Assessment — Fundus and Lochia',
+    sections: [
+      { id: 'fundus', title: 'Fundus', fields: [
+        { id: 'height', label: 'Fundal height', type: 'select', options: ['U+2 (2 cm above umbilicus)', 'U+1 (1 cm above umbilicus)', 'U/U (at umbilicus)', 'U-1 (1 cm below umbilicus)', 'U-2 (2 cm below umbilicus)', 'U-3 (3 cm below umbilicus)'] },
+        { id: 'tone', label: 'Tone', type: 'select', options: ['Firm', 'Firm after massage', 'Boggy'] },
+        { id: 'position', label: 'Position', type: 'select', options: ['Midline', 'Deviated to the right', 'Deviated to the left'] },
+        { id: 'massage', label: 'Fundal massage done', type: 'radio', options: ['Yes', 'No'] }
+      ] },
+      { id: 'lochia', title: 'Lochia', fields: [
+        { id: 'color', label: 'Color', type: 'select', options: ['Rubra (dark red)', 'Serosa (pink-brown)', 'Alba (yellow-white)'] },
+        { id: 'amount', label: 'Amount', type: 'select', options: ['Scant (< 2.5 cm on pad)', 'Light (< 10 cm on pad)', 'Moderate (> 10 cm on pad)', 'Heavy (saturated pad in 1 hour)'] },
+        { id: 'clots', label: 'Clots', type: 'select', options: ['None', 'Small (smaller than a quarter)', 'Large (larger than a quarter)'] },
+        { id: 'odor', label: 'Odor', type: 'radio', options: ['Fleshy / normal', 'Foul'] }
+      ] },
+      { id: 'other', title: 'Bladder and Incision', fields: [
+        { id: 'bladder', label: 'Bladder', type: 'select', options: ['Foley draining', 'Voiding', 'Distended'] },
+        { id: 'incision', label: 'Incision / dressing', type: 'select', options: ['Dressing clean, dry, intact', 'Small drainage on dressing (marked)', 'Saturated dressing', 'No dressing — incision approximated'] },
+        { id: 'comment', label: 'Comment', type: 'textarea' }
+      ] }
+    ]
+  },
+
+  // Quantitative blood loss by weighing (gravimetric): 1 g = 1 mL.
+  qbl: {
+    title: 'Quantitative Blood Loss (QBL)',
+    intro: 'Weigh each blood-soaked item. Wet weight (g) − dry weight (g) = blood loss (mL); 1 gram = 1 mL. Add the items for this check, then add the earlier QBL for the cumulative total.',
+    sections: [
+      { id: 'i1', title: 'Item 1', fields: [
+        { id: 'item', label: 'Item', type: 'select', options: ['Underpad (chux)', 'Peri pad', 'Lap sponge', 'Gauze', 'Linen', 'Other'] },
+        { id: 'wet', label: 'Wet weight (g)', type: 'number', min: 0 },
+        { id: 'dry', label: 'Dry weight (g)', type: 'number', min: 0 },
+        { id: 'ml', label: 'Blood loss (mL)', type: 'number', min: 0 }
+      ] },
+      { id: 'i2', title: 'Item 2', fields: [
+        { id: 'item', label: 'Item', type: 'select', options: ['Underpad (chux)', 'Peri pad', 'Lap sponge', 'Gauze', 'Linen', 'Other'] },
+        { id: 'wet', label: 'Wet weight (g)', type: 'number', min: 0 },
+        { id: 'dry', label: 'Dry weight (g)', type: 'number', min: 0 },
+        { id: 'ml', label: 'Blood loss (mL)', type: 'number', min: 0 }
+      ] },
+      { id: 'i3', title: 'Item 3 (if used)', fields: [
+        { id: 'item', label: 'Item', type: 'select', options: ['Underpad (chux)', 'Peri pad', 'Lap sponge', 'Gauze', 'Linen', 'Other'] },
+        { id: 'wet', label: 'Wet weight (g)', type: 'number', min: 0 },
+        { id: 'dry', label: 'Dry weight (g)', type: 'number', min: 0 },
+        { id: 'ml', label: 'Blood loss (mL)', type: 'number', min: 0 }
+      ] },
+      { id: 'tot', title: 'Totals', fields: [
+        { id: 'check', label: 'QBL this check (mL)', type: 'number', min: 0 },
+        { id: 'prior', label: 'Earlier QBL (mL) — from the OR record', type: 'number', min: 0 },
+        { id: 'cumulative', label: 'Cumulative QBL (mL)', type: 'number', min: 0 },
+        { id: 'action', label: 'Action', type: 'select', options: ['Within expected range — continue monitoring', 'Notified charge nurse', 'Notified provider'] },
+        { id: 'comment', label: 'Comment', type: 'textarea' }
+      ] }
+    ]
+  },
+
+  // Pediatric Early Warning Score (Brighton PEWS categories). Faculty: align wording and action levels with ATU policy.
+  pews: {
+    title: 'Pediatric Early Warning Score (PEWS)',
+    scored: 'pews',
+    sections: [
+      { id: 'p', title: 'PEWS', fields: [
+        { id: 'behavior', label: 'Behavior', type: 'score', options: [['Playing / appropriate', 0], ['Sleeping', 1], ['Irritable', 2], ['Lethargic / confused, or reduced response to pain', 3]] },
+        { id: 'cv', label: 'Cardiovascular', type: 'score', options: [['Pink, or capillary refill 1–2 seconds', 0], ['Pale, or capillary refill 3 seconds', 1], ['Gray, or capillary refill 4 seconds, or heart rate 20 above normal', 2], ['Gray and mottled, or capillary refill 5 seconds or more, or heart rate 30 above normal, or bradycardia', 3]] },
+        { id: 'resp', label: 'Respiratory', type: 'score', options: [['Within normal parameters, no retractions', 0], ['More than 10 above normal, using accessory muscles, or 30% or more FiO₂, or 3 L/min or more', 1], ['More than 20 above normal with retractions, or 40% or more FiO₂, or 6 L/min or more', 2], ['5 below normal with sternal retractions, tugging, or grunting, or 50% or more FiO₂, or 8 L/min or more', 3]] },
+        { id: 'extra', label: 'Nebulizers every 15 minutes or persistent vomiting after surgery', type: 'score', options: [['No', 0], ['Yes', 2]] }
+      ] },
+      { id: 'n', title: 'Notes', fields: [
+        { id: 'action', label: 'Action taken', type: 'textarea' }
+      ] }
+    ]
+  },
+
+  // FLACC behavioral pain scale (ages 2 months to 7 years, or patients unable to self-report).
+  flacc: {
+    title: 'FLACC Pain Scale',
+    scored: 'flacc',
+    sections: [
+      { id: 'f', title: 'FLACC', fields: [
+        { id: 'face', label: 'Face', type: 'score', options: [['No particular expression or smile', 0], ['Occasional grimace or frown, withdrawn, disinterested', 1], ['Frequent to constant quivering chin, clenched jaw', 2]] },
+        { id: 'legs', label: 'Legs', type: 'score', options: [['Normal position or relaxed', 0], ['Uneasy, restless, tense', 1], ['Kicking, or legs drawn up', 2]] },
+        { id: 'activity', label: 'Activity', type: 'score', options: [['Lying quietly, normal position, moves easily', 0], ['Squirming, shifting back and forth, tense', 1], ['Arched, rigid, or jerking', 2]] },
+        { id: 'cry', label: 'Cry', type: 'score', options: [['No cry (awake or asleep)', 0], ['Moans or whimpers; occasional complaint', 1], ['Crying steadily, screams or sobs, frequent complaints', 2]] },
+        { id: 'consol', label: 'Consolability', type: 'score', options: [['Content, relaxed', 0], ['Reassured by occasional touching, hugging, or being talked to; distractible', 1], ['Difficult to console or comfort', 2]] }
+      ] },
+      { id: 'n', title: 'Notes', fields: [
+        { id: 'interventions', label: 'Comfort measures / interventions', type: 'textarea' }
+      ] }
+    ]
   }
 };
 
@@ -191,5 +390,8 @@ window.ASSESSMENT_FORMS = {
 window.SCORE_INTERP = {
   braden: t => t <= 9 ? 'Very high risk' : t <= 12 ? 'High risk' : t <= 14 ? 'Moderate risk' : t <= 18 ? 'Mild risk' : 'No risk',
   morse: t => t >= 45 ? 'High fall risk' : t >= 25 ? 'Moderate fall risk' : 'Low fall risk',
-  gcs: t => t <= 8 ? 'Severe (≤ 8)' : t <= 12 ? 'Moderate (9–12)' : 'Mild (13–15)'
+  gcs: t => t <= 8 ? 'Severe (≤ 8)' : t <= 12 ? 'Moderate (9–12)' : 'Mild (13–15)',
+  // Faculty: match these action levels to ATU / clinical-agency policy.
+  pews: t => t >= 5 ? 'Call rapid response; notify provider' : t === 4 ? 'Notify charge nurse and provider; reassess every hour' : t === 3 ? 'Notify charge nurse; increase monitoring' : 'Continue routine monitoring',
+  flacc: t => t === 0 ? 'Relaxed and comfortable' : t <= 3 ? 'Mild discomfort' : t <= 6 ? 'Moderate pain' : 'Severe pain or discomfort'
 };

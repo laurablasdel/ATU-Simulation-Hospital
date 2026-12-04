@@ -1,0 +1,43 @@
+/* Level 2 Skills Day guide (skills-level2.html). Builds on the .tut panel styles in styles.css. */
+.sg { font-size: 14px; }
+.sg .tut-h { background: #e8f0fb; border-bottom-color: #b9cde8; }
+.sg { border-left-color: #2b6cb0; }
+.sg .tut-bar span { background: #2b6cb0; }
+.sg-sec { padding: 10px; }
+.sg-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+.sg-group { padding: 12px 4px; border: 2px solid #9fb3c8; border-radius: 8px; background: #fff; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+.sg-group.sg-on { border-color: #2b6cb0; background: #2b6cb0; color: #fff; }
+.sg-h4 { margin: 10px 0 4px; }
+.sg-route { margin: 0 0 10px; padding-left: 22px; line-height: 1.6; }
+.sg-strip { display: flex; list-style: none; margin: 0; padding: 8px 10px 0; gap: 4px; }
+.sg-strip li { flex: 1; text-align: center; font-size: 11px; font-weight: 700; padding: 5px 2px; border-radius: 4px; background: #eef1f4; color: #5a6b7c; }
+.sg-strip .sg-past { background: #d9f0e1; color: #1d5e2b; }
+.sg-strip .sg-now { background: #2b6cb0; color: #fff; }
+.sg-station { margin: 8px 10px; padding: 8px 10px; border: 1px solid #b9cde8; border-radius: 6px; background: #f5f9ff; }
+.sg-st-name { font-size: 17px; font-weight: 700; color: #1b3a5c; }
+.sg-st-name span { font-size: 13px; font-weight: 400; color: #34495e; }
+.sg-st-meta { font-size: 13px; color: #34495e; line-height: 1.5; margin-top: 2px; }
+.sg-timer { margin-top: 4px; font-size: 13px; }
+.sg-late { margin-top: 6px; padding: 6px 8px; background: #fff4e5; border: 1px solid #f0b86e; border-radius: 4px; font-size: 13px; }
+.sg-go { padding: 4px 0 8px; }
+.sg-go p { margin: 6px 10px; }
+.sg-go .btn, .sg-sec .btn-block { margin: 6px 10px; width: calc(100% - 20px); }
+.sg-go-h { margin: 8px 10px 0; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #5a6b7c; font-weight: 700; }
+.sg-scene { margin: 6px 10px; padding: 8px 10px; background: #fffbea; border-left: 4px solid #d8b84a; border-radius: 4px; line-height: 1.45; }
+.sg-part { margin: 6px 10px 0; padding: 6px 10px; background: #eef1f4; border-radius: 4px; font-size: 13px; }
+.sg-moved { margin: 6px 10px 0; padding: 6px 10px; background: #e7f5ec; border-radius: 4px; font-size: 13px; }
+.sg-alldone { margin: 4px 10px; color: #1d5e2b; font-weight: 700; }
+.sg-nextbtn { margin: 6px 10px 4px; width: calc(100% - 20px); }
+.sg .tut-link[data-tut="regroup"] { margin: 0 10px 8px; }
+.sg-hint { margin: 6px 0; }
+.sg-hint summary { cursor: pointer; color: #7a5a00; font-weight: 700; }
+.sg-hint > div { margin-top: 4px; padding: 6px 8px; background: #fffbea; border-radius: 4px; }
+.tut-vals { margin: 4px 0 6px; }
+.sg-ev { margin-bottom: 10px; white-space: normal; overflow-wrap: anywhere; }
+.tut-summary h3 { margin: 16px 0 6px; border-bottom: 2px solid #34495e; }
+.tut-summary h4 { margin: 10px 0 4px; }
+.no-flexgap .sg-strip li + li { margin-left: 4px; }
+/* Phones: the panel docks at the bottom (styles.css). Bigger group buttons for thumbs. */
+@media (max-width: 900px) {
+  .sg-group { padding: 14px 4px; }
+}

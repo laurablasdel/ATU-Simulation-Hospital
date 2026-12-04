@@ -6,6 +6,7 @@ Thumbs.db
 !/meditech/js/data/assessment-forms.js
 !/meditech/js/data/atu-barcodes.js
 !/meditech/js/data/orientation-patients.js
+!/meditech/js/data/skills-level2-patients.js
 !/meditech/js/data/patients-public.js
 /meditech/js/data/atu-barcodes-source.js
 /meditech/js/data/patients.js
