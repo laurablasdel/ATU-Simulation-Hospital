@@ -17,7 +17,7 @@ Object.assign(window.EHR_CONFIG, {
   experiences: [{ id: 'skills-l2', label: 'Level 2 Skills Day' }],
 
   skillsStations: {
-    iv:    { name: 'IV', title: 'IVPB, then IV start', faculty: 'Harless & Keeling', room: 'Dean 205, then Dean 220 (Skills Lab)', minutes: 40 },
+    iv:    { name: 'IV', title: 'IV start, fluids, and IVPB', faculty: 'Harless & Keeling', room: 'Dean 220 (Skills Lab)', minutes: 40 },
     surg:  { name: 'Surgical', title: 'Pre-operative checklist', faculty: 'Swatzel', room: 'Dean 212 (Debriefing Room)', minutes: 20 },
     foley: { name: 'Foley', title: 'Foley insertion (female)', faculty: 'Escobar', room: 'Dean 220 (Skills Lab)', minutes: 20 },
     ob:    { name: 'OB', title: 'Fundal check and QBL', faculty: 'Darnell', room: 'Dean 211 E (OB Sim Room)', minutes: 20 },
@@ -31,5 +31,7 @@ Object.assign(window.EHR_CONFIG, {
     E: [['surg', '13:00'], ['foley', '13:20'], ['ob', '13:40'], ['peds', '14:00'], ['iv', '14:20']],
     F: [['foley', '13:00'], ['surg', '13:20'], ['peds', '13:40'], ['ob', '14:00'], ['iv', '14:20']]
   },
-  skillsEnd: '15:00'
+  skillsEnd: '15:00',
+  // Practice IV pump for the IV station (modular pump, Natasha's LR and cefazolin). Set to '' to hide the pump buttons.
+  skillsPumpUrl: 'iv-pump/'
 });

@@ -1,0 +1,621 @@
+<!doctype html>
+<!-- Level 2 Skills Day IV pump. Copied from LauraJobe/IV-INFUSION-PUMPS (see README.md). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Level 2 Skills Day IV Pump</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="L2 IV Pump">
+<meta name="theme-color" content="#0e6a66">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="description" content="Practice programming a large-volume IV pump with a Guardrails-style drug library, with random practice orders across Med-Surg, ICU, L&amp;D and Pediatrics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;600;700&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/pump.css?v=2026.12.04.1">
+</head>
+<body>
+<!--BODY-START-->
+<header class="topbar">
+  <div class="brand">
+    <h1>IV Pump Practice Lab</h1>
+    <span class="sub">Large-volume pumps · drug library practice</span>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="tab-practice" aria-controls="view-practice" aria-selected="true">Practice</button>
+    <button class="tab" role="tab" id="tab-library" aria-controls="view-library" aria-selected="false">Drug Library</button>
+    <button class="tab" role="tab" id="tab-basics" aria-controls="view-basics" aria-selected="false">Pump Basics</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= PRACTICE ================= -->
+  <section class="view" id="view-practice" role="tabpanel" aria-labelledby="tab-practice">
+    <div class="practice">
+      <div class="device-col">
+        <div class="simbar">
+          <span class="label">Sim speed</span>
+          <span class="seg" id="speedSeg">
+            <button data-speed="1" aria-pressed="true">1×</button>
+            <button data-speed="10" aria-pressed="false">10×</button>
+            <button data-speed="60" aria-pressed="false">60×</button>
+            <button data-speed="300" aria-pressed="false">300×</button>
+          </span>
+          <span>Sim time <span class="clock" id="clock">00:00:00</span></span>
+          <span class="fac-label" id="facLabel"></span>
+          <button class="btn-plain change-pump" id="changePump" hidden>Change facility</button>
+        </div>
+
+        <div class="fac-picker" id="facilityPicker" hidden>
+          <h2>Please select your clinical facility</h2>
+          <p class="fac-sub">You will practice on the pump your facility uses.</p>
+          <div class="fac-grid">
+            <button class="fac-card" data-fac="conway"><strong>Conway</strong><span>Dual-line cassette pump</span></button>
+            <button class="fac-card" data-fac="childrens"><strong>Children's</strong><span>Single-channel + syringe pump</span></button>
+            <button class="fac-card" data-fac="stmarys"><strong>St. Mary's</strong><span>Single-channel pump</span></button>
+            <button class="fac-card" data-fac="chambers"><strong>Chambers</strong><span>Compact arrow-key pump</span></button>
+            <button class="fac-card" data-fac="clarksville"><strong>Clarksville</strong><span>Compact arrow-key pump</span></button>
+            <button class="fac-card" data-fac="northwest"><strong>Northwest</strong><span>Modular pump</span></button>
+            <button class="fac-card all" data-fac="all"><strong>See all pumps</strong><span>Choose any pump to practice on</span></button>
+          </div>
+        </div>
+
+        <div class="pump-picker" id="pumpPicker" hidden>
+          <button class="btn-plain pp-back" id="ppBack">← Back to facilities</button>
+          <h2>Choose the pump you want to practice on</h2>
+          <div class="pp-cards">
+            <button class="pp-card" data-dev="mod" aria-label="Modular pump: center screen with channel modules on each side">
+              <svg viewBox="0 0 240 170" aria-hidden="true">
+                <rect x="8" y="30" width="56" height="120" rx="6" class="pp-body"/><rect x="176" y="30" width="56" height="120" rx="6" class="pp-body"/>
+                <rect x="70" y="14" width="100" height="146" rx="8" class="pp-body"/>
+                <rect x="80" y="24" width="80" height="56" rx="3" class="pp-lcd"/>
+                <g class="pp-key"><rect x="84" y="90" width="18" height="11" rx="2"/><rect x="111" y="90" width="18" height="11" rx="2"/><rect x="138" y="90" width="18" height="11" rx="2"/><rect x="84" y="106" width="18" height="11" rx="2"/><rect x="111" y="106" width="18" height="11" rx="2"/><rect x="138" y="106" width="18" height="11" rx="2"/><rect x="84" y="122" width="18" height="11" rx="2"/><rect x="111" y="122" width="18" height="11" rx="2"/><rect x="138" y="122" width="18" height="11" rx="2"/></g>
+                <rect x="16" y="40" width="40" height="18" rx="2" class="pp-lcd"/><rect x="184" y="40" width="40" height="18" rx="2" class="pp-lcd"/>
+                <rect x="16" y="64" width="40" height="10" rx="2" class="pp-blue"/><rect x="184" y="64" width="40" height="10" rx="2" class="pp-blue"/>
+                <rect x="20" y="84" width="32" height="58" rx="4" class="pp-door"/><rect x="188" y="84" width="32" height="58" rx="4" class="pp-door"/>
+                <text x="36" y="26" class="pp-t">A</text><text x="204" y="26" class="pp-t">B</text>
+              </svg>
+              <strong>Modular pump</strong>
+              <span>Center screen with a channel module on each side</span>
+              <em class="pp-where">Used at: Northwest</em>
+            </button>
+            <button class="pp-card" data-dev="sq" aria-label="Single-channel pump: color screen with the door on the right">
+              <svg viewBox="0 0 240 170" aria-hidden="true">
+                <rect x="84" y="4" width="10" height="16" rx="3" class="pp-body"/><rect x="118" y="4" width="10" height="16" rx="3" class="pp-body"/>
+                <rect x="62" y="16" width="120" height="150" rx="10" class="pp-body"/>
+                <rect x="126" y="20" width="52" height="142" rx="6" class="pp-door"/>
+                <rect x="72" y="30" width="48" height="58" rx="3" class="pp-lcd"/><rect x="72" y="30" width="48" height="9" class="pp-blue"/>
+                <g class="pp-blue"><circle cx="78" cy="97" r="4.5"/><circle cx="91" cy="97" r="4.5"/><circle cx="104" cy="97" r="4.5"/><circle cx="117" cy="97" r="4.5"/></g>
+                <g class="pp-key"><rect x="72" y="106" width="10" height="8" rx="1.5"/><rect x="85" y="106" width="10" height="8" rx="1.5"/><rect x="98" y="106" width="10" height="8" rx="1.5"/><rect x="111" y="106" width="10" height="8" rx="1.5"/>
+                  <rect x="72" y="118" width="10" height="9" rx="1.5"/><rect x="85" y="118" width="10" height="9" rx="1.5"/><rect x="98" y="118" width="10" height="9" rx="1.5"/><rect x="111" y="118" width="10" height="9" rx="1.5"/>
+                  <rect x="72" y="130" width="10" height="9" rx="1.5"/><rect x="85" y="130" width="10" height="9" rx="1.5"/><rect x="98" y="130" width="10" height="9" rx="1.5"/><rect x="111" y="130" width="10" height="9" rx="1.5"/>
+                  <rect x="85" y="142" width="10" height="9" rx="1.5"/><rect x="98" y="142" width="10" height="9" rx="1.5"/><rect x="111" y="142" width="10" height="9" rx="1.5"/></g>
+                <rect x="72" y="142" width="10" height="9" rx="1.5" class="pp-purple"/>
+              </svg>
+              <strong>Single-channel pump</strong>
+              <span>Color screen and keypad, door on the right</span>
+              <em class="pp-where">Used at: Children's, St. Mary's</em>
+            </button>
+            <button class="pp-card" data-dev="plum" aria-label="Dual-line cassette pump: lines A and B through one cassette on the left, screen and keypad on the right">
+              <svg viewBox="0 0 240 170" aria-hidden="true">
+                <rect x="30" y="30" width="180" height="130" rx="10" class="pp-body"/>
+                <rect x="38" y="38" width="62" height="114" rx="6" class="pp-door"/>
+                <rect x="60" y="8" width="12" height="40" rx="4" class="pp-lcd"/><path d="M66 48 V70" stroke="#8f9a98" stroke-width="3"/>
+                <rect x="52" y="70" width="30" height="46" rx="4" fill="#f5f7f7" stroke="#8f9a98"/>
+                <rect x="112" y="40" width="88" height="54" rx="3" class="pp-lcd"/>
+                <text x="118" y="52" class="pp-t" style="font-size:10px;text-anchor:start">A</text><text x="194" y="52" class="pp-t" style="font-size:10px;text-anchor:end">B</text>
+                <g class="pp-key"><rect x="114" y="98" width="18" height="6" rx="1"/><rect x="136" y="98" width="18" height="6" rx="1"/><rect x="158" y="98" width="18" height="6" rx="1"/><rect x="180" y="98" width="18" height="6" rx="1"/></g>
+                <g class="pp-key"><rect x="132" y="110" width="14" height="10" rx="5"/><rect x="150" y="110" width="14" height="10" rx="5"/><rect x="168" y="110" width="14" height="10" rx="5"/>
+                  <rect x="132" y="124" width="14" height="10" rx="5"/><rect x="150" y="124" width="14" height="10" rx="5"/><rect x="168" y="124" width="14" height="10" rx="5"/>
+                  <rect x="132" y="138" width="14" height="10" rx="5"/><rect x="150" y="138" width="14" height="10" rx="5"/><rect x="168" y="138" width="14" height="10" rx="5"/></g>
+                <rect x="112" y="110" width="16" height="10" rx="3" fill="#3f9a4d"/><rect x="112" y="124" width="16" height="10" rx="3" fill="#c44"/><rect x="112" y="138" width="16" height="10" rx="3" fill="#56656f"/>
+                <rect x="187" y="110" width="12" height="24" rx="6" fill="#56656f"/>
+              </svg>
+              <strong>Dual-line cassette pump</strong>
+              <span>Lines A and B through one cassette, keypad on the right</span>
+              <em class="pp-where">Used at: Conway</em>
+            </button>
+            <button class="pp-card" data-dev="space" aria-label="Compact arrow-key pump: small black display, values dialed in with arrow keys">
+              <svg viewBox="0 0 240 170" aria-hidden="true">
+                <rect x="10" y="52" width="220" height="70" rx="12" class="pp-body"/>
+                <rect x="18" y="62" width="204" height="52" rx="6" fill="#2fb5a3" stroke="#1f8f80"/>
+                <rect x="26" y="72" width="78" height="32" rx="2" fill="#111"/>
+                <rect x="32" y="80" width="40" height="5" fill="#eee"/><rect x="32" y="90" width="60" height="4" fill="#999"/>
+                <circle cx="30" cy="67" r="1.6" fill="#f2c200"/><circle cx="36" cy="67" r="1.6" fill="#3ccf64"/><circle cx="42" cy="67" r="1.6" fill="#3a78d8"/>
+                <g fill="#eef3f2" stroke="#1f8f80"><circle cx="126" cy="74" r="5"/><circle cx="116" cy="88" r="5"/><circle cx="136" cy="88" r="5"/><circle cx="126" cy="102" r="5"/></g>
+                <g stroke="#1f8f80"><circle cx="156" cy="78" r="5" fill="#eef3f2"/><circle cx="172" cy="78" r="5" fill="#f2c200"/><circle cx="188" cy="78" r="5" fill="#eef3f2"/>
+                  <circle cx="156" cy="98" r="5" fill="#eef3f2"/><circle cx="172" cy="98" r="5" fill="#2a6fd6"/><circle cx="188" cy="98" r="5" fill="#d33"/></g>
+                <circle cx="210" cy="88" r="5" fill="#eef3f2" stroke="#1f8f80"/>
+                <rect x="40" y="122" width="20" height="8" rx="2" class="pp-body"/><rect x="180" y="122" width="20" height="8" rx="2" class="pp-body"/>
+              </svg>
+              <strong>Compact arrow-key pump</strong>
+              <span>Small black display, no number keys: values are dialed in with arrows</span>
+              <em class="pp-where">Used at: Chambers, Clarksville</em>
+            </button>
+            <button class="pp-card" data-dev="syr" aria-label="Syringe pump: syringe on top, green screen, number keypad">
+              <svg viewBox="0 0 240 170" aria-hidden="true">
+                <rect x="40" y="36" width="120" height="16" rx="3" fill="#f5f7f7" stroke="#8f9a98"/><rect x="42" y="38" width="70" height="12" fill="#cfe7f5"/>
+                <rect x="160" y="40" width="30" height="8" fill="#c9cfce" stroke="#8f9a98"/><rect x="188" y="30" width="18" height="28" rx="3" class="pp-body"/>
+                <rect x="14" y="58" width="212" height="84" rx="10" class="pp-body"/>
+                <rect x="52" y="72" width="100" height="44" rx="3" fill="#a7d99a" stroke="#56656f"/>
+                <g fill="#f6b75b" stroke="#c98a2b"><ellipse cx="62" cy="126" rx="9" ry="4"/><ellipse cx="88" cy="126" rx="9" ry="4"/><ellipse cx="114" cy="126" rx="9" ry="4"/><ellipse cx="140" cy="126" rx="9" ry="4"/></g>
+                <g class="pp-key"><circle cx="172" cy="78" r="5"/><circle cx="186" cy="78" r="5"/><circle cx="200" cy="78" r="5"/><circle cx="172" cy="92" r="5"/><circle cx="186" cy="92" r="5"/><circle cx="200" cy="92" r="5"/><circle cx="172" cy="106" r="5"/><circle cx="186" cy="106" r="5"/><circle cx="200" cy="106" r="5"/><circle cx="172" cy="120" r="5"/><circle cx="186" cy="120" r="5"/><circle cx="200" cy="120" r="5"/></g>
+                <rect x="22" y="70" width="16" height="10" rx="3" fill="#d33"/><circle cx="30" cy="128" r="6" fill="#3a78d8"/>
+              </svg>
+              <strong>Syringe pump</strong>
+              <span>Syringe on top, green screen, number keypad</span>
+              <em class="pp-where">Used at: Children's</em>
+            </button>
+          </div>
+          <p class="pp-note">You can switch any time with <b>Change facility</b>.</p>
+        </div>
+
+        <div class="pump-wrap">
+          <div class="pump" id="pump">
+            <div class="module" data-ch="A" id="modA"></div>
+            <div class="pcu">
+              <div class="pcu-head"><span class="pcu-brand">PC UNIT</span><span class="pcu-leds"><span class="led" id="pcuLed" title="Power / alarm"></span></span></div>
+              <div class="screen-grid">
+                <button class="sk L" data-side="L" data-i="0" style="grid-column:1;grid-row:2" aria-label="Left soft key 1"></button>
+                <button class="sk L" data-side="L" data-i="1" style="grid-column:1;grid-row:3" aria-label="Left soft key 2"></button>
+                <button class="sk L" data-side="L" data-i="2" style="grid-column:1;grid-row:4" aria-label="Left soft key 3"></button>
+                <button class="sk L" data-side="L" data-i="3" style="grid-column:1;grid-row:5" aria-label="Left soft key 4"></button>
+                <button class="sk L" data-side="L" data-i="4" style="grid-column:1;grid-row:6" aria-label="Left soft key 5"></button>
+                <div class="lcd" id="lcd" aria-live="polite"></div>
+                <button class="sk R" data-side="R" data-i="0" style="grid-column:3;grid-row:2" aria-label="Right soft key 1"></button>
+                <button class="sk R" data-side="R" data-i="1" style="grid-column:3;grid-row:3" aria-label="Right soft key 2"></button>
+                <button class="sk R" data-side="R" data-i="2" style="grid-column:3;grid-row:4" aria-label="Right soft key 3"></button>
+                <button class="sk R" data-side="R" data-i="3" style="grid-column:3;grid-row:5" aria-label="Right soft key 4"></button>
+                <button class="sk R" data-side="R" data-i="4" style="grid-column:3;grid-row:6" aria-label="Right soft key 5"></button>
+                <div class="bottom-keys">
+                  <button class="sk B" data-side="B" data-i="0" aria-label="Bottom soft key 1"></button>
+                  <button class="sk B" data-side="B" data-i="1" aria-label="Bottom soft key 2"></button>
+                  <button class="sk B" data-side="B" data-i="2" aria-label="Bottom soft key 3"></button>
+                  <button class="sk B" data-side="B" data-i="3" aria-label="Bottom soft key 4"></button>
+                </div>
+              </div>
+              <div class="pcu-keys">
+                <div class="keypad">
+                  <button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button>
+                  <button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button>
+                  <button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button>
+                  <button class="key" data-key=".">.</button><button class="key" data-key="0">0</button><button class="key fn clear" data-key="CLEAR">CLEAR</button>
+                </div>
+                <div class="fnkeys">
+                  <button class="key fn teal" data-key="SILENCE">SILENCE</button>
+                  <button class="key fn teal" data-key="OPTIONS">OPTIONS</button>
+                  <span class="fn-gap"></span>
+                  <button class="key fn power" id="powerKey"><span class="pwr-icon" aria-hidden="true">⏻</span> SYSTEM ON</button>
+                </div>
+              </div>
+            </div>
+            <div class="module" data-ch="B" id="modB"></div>
+          </div>
+
+          <div class="sy" id="syr" hidden>
+            <div class="sy-case">
+              <div class="sy-top">
+                <div class="sy-syringe"><i class="sy-barrel"><b class="sy-fluid"></b><em class="sy-ticks"></em><span class="sy-label"></span></i><i class="sy-plunger"></i><i class="sy-driver"></i></div>
+                <span class="sy-tube"></span><span class="sy-load">SYRINGE LOADED</span>
+              </div>
+              <div class="sy-front">
+                <div class="sy-leftcol">
+                  <button class="syb silence" data-sy="SILENCE" aria-label="Silence">🔔</button>
+                  <div class="sy-leds"><span class="led" id="syLedG"></span><span class="led" id="syLedR"></span></div>
+                  <button class="syb power" id="syPower" aria-label="Power">POWER</button>
+                </div>
+                <div class="sy-mid">
+                  <div class="sy-row">
+                    <span class="sy-occ" id="syOcc"><i></i><i></i><i></i><i></i></span>
+                    <button class="syb bolus" data-sy="BOLUS">BOLUS</button>
+                    <button class="syb start" data-sy="START">START</button>
+                    <button class="syb stop" data-sy="STOP">STOP</button>
+                  </div>
+                  <div class="sy-screen" id="syScreen" aria-live="polite"></div>
+                  <div class="sy-soft">
+                    <button class="syk" data-i="0" aria-label="Soft key 1"></button><button class="syk" data-i="1" aria-label="Soft key 2"></button>
+                    <button class="syk" data-i="2" aria-label="Soft key 3"></button><button class="syk" data-i="3" aria-label="Soft key 4"></button>
+                    <button class="syb back" data-sy="BACK">BACK</button>
+                  </div>
+                </div>
+                <div class="sy-pad">
+                  <button class="syn" data-sy="1">1</button><button class="syn" data-sy="2">2</button><button class="syn" data-sy="3">3</button>
+                  <button class="syn" data-sy="4">4</button><button class="syn" data-sy="5">5</button><button class="syn" data-sy="6">6</button>
+                  <button class="syn" data-sy="7">7</button><button class="syn" data-sy="8">8</button><button class="syn" data-sy="9">9</button>
+                  <button class="syn" data-sy=".">•</button><button class="syn" data-sy="0">0</button><button class="syn enter" data-sy="ENTER">ENTER</button>
+                  <div class="sy-name">SYRINGE PUMP</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bb" id="space" hidden>
+            <div class="bb-case">
+              <div class="bb-top"><span class="bb-line"></span><span class="bb-drop"><i class="drop-ico"></i></span><span class="door-state">SET LOADED</span></div>
+              <div class="bb-front">
+                <div class="bb-left">
+                  <div class="bb-leds"><span class="bb-led y" id="bbLedY" title="Pre-alarm / reminder"></span><span class="bb-led g" id="bbLedG" title="Infusing / alarm"></span><span class="bb-led b" id="bbLedB" title="Connection"></span></div>
+                  <div class="bb-screen" id="bbScreen" aria-live="polite"></div>
+                  <div class="bb-name">COMPACT PUMP</div>
+                </div>
+                <div class="bb-cross">
+                  <button class="bbk arrow up" data-bb="UP" aria-label="Up">▲</button>
+                  <button class="bbk arrow left" data-bb="LEFT" aria-label="Left">◀</button>
+                  <button class="bbk arrow right" data-bb="RIGHT" aria-label="Right">▶</button>
+                  <button class="bbk arrow down" data-bb="DOWN" aria-label="Down">▼</button>
+                </div>
+                <div class="bb-keys">
+                  <button class="bbk c" data-bb="C" aria-label="Clear / back">C</button>
+                  <button class="bbk bol" data-bb="BOLUS" aria-label="Bolus">BOL</button>
+                  <button class="bbk pwr" id="bbPower" aria-label="On/Off">⏻</button>
+                  <button class="bbk ok" data-bb="OK">OK</button>
+                  <button class="bbk auto" data-bb="AUTO" aria-label="Auto-programming">⋎</button>
+                  <button class="bbk ss" data-bb="STARTSTOP" aria-label="Start/Stop"><span>Start</span><span>Stop</span></button>
+                </div>
+                <div class="bb-door"><button class="bbk door" data-bb="DOOR" aria-label="Open door">⏏</button></div>
+              </div>
+              <div class="bb-rail"><i></i><i></i></div>
+            </div>
+          </div>
+
+          <div class="pl" id="plum" hidden>
+            <div class="pl-case">
+              <div class="pl-left">
+                <svg viewBox="0 0 120 300" aria-hidden="true">
+                  <rect x="50" y="0" width="20" height="70" rx="6" fill="#f4f7f8" stroke="#8d9795"/>
+                  <rect x="54" y="30" width="12" height="36" rx="3" class="pl-fluid"/>
+                  <rect x="57" y="70" width="6" height="40" fill="#f2f6f5" stroke="#8d9795" class="tube"/>
+                  <g class="drops"><circle class="drop" cx="60" cy="20" r="3.5"></circle></g>
+                  <rect x="28" y="108" width="64" height="120" rx="8" fill="#eef1f1" stroke="#8d9795" stroke-width="1.5"/>
+                  <rect x="44" y="128" width="32" height="56" rx="5" fill="#d8dfde" stroke="#8d9795"/>
+                  <circle cx="60" cy="204" r="9" fill="#cfd6d5" stroke="#8d9795"/>
+                  <rect x="57" y="228" width="6" height="72" fill="#f2f6f5" stroke="#8d9795" class="tube"/>
+                  <path d="M16 96 h88 v10 h-88z" fill="#c9cfce" stroke="#8d9795"/>
+                </svg>
+                <div class="door-state">SET LOADED</div>
+              </div>
+              <div class="pl-right">
+                <div class="pl-flow"><span class="pl-drop" id="plDropA"><i></i>A</span><span class="pl-drop" id="plDropB">B<i></i></span></div>
+                <div class="pl-screen" id="plScreen" aria-live="polite"></div>
+                <div class="pl-softkeys">
+                  <button class="plk" data-i="0" aria-label="Soft key 1">▲</button><button class="plk" data-i="1" aria-label="Soft key 2">▲</button>
+                  <button class="plk" data-i="2" aria-label="Soft key 3">▲</button><button class="plk" data-i="3" aria-label="Soft key 4">▲</button>
+                </div>
+                <div class="pl-keys">
+                  <button class="plb start" data-pl="START" style="grid-area:1/1">START</button>
+                  <button class="plb stop" data-pl="STOP" style="grid-area:2/1">STOP</button>
+                  <span class="pl-charge" style="grid-area:3/1"><span class="led" id="plLed"></span></span>
+                  <button class="plb onoff" id="plPower" style="grid-area:4/1">ON/OFF</button>
+                  <button class="pln" data-pl="1" style="grid-area:1/2">1</button><button class="pln" data-pl="2" style="grid-area:1/3">2</button><button class="pln" data-pl="3" style="grid-area:1/4">3</button>
+                  <button class="pln" data-pl="4" style="grid-area:2/2">4</button><button class="pln" data-pl="5" style="grid-area:2/3">5</button><button class="pln" data-pl="6" style="grid-area:2/4">6</button>
+                  <button class="pln" data-pl="7" style="grid-area:3/2">7</button><button class="pln" data-pl="8" style="grid-area:3/3">8</button><button class="pln" data-pl="9" style="grid-area:3/4">9</button>
+                  <button class="pln clear" data-pl="CLEAR" style="grid-area:4/2">CLEAR</button><button class="pln" data-pl="0" style="grid-area:4/3">0</button><button class="pln" data-pl="." style="grid-area:4/4">•</button>
+                  <div class="pl-select" style="grid-area:1/5/4/6"><button class="plb sel" data-pl="UP" aria-label="Select up">▲</button><span>SELECT</span><button class="plb sel" data-pl="DOWN" aria-label="Select down">▼</button></div>
+                  <button class="plb silence" data-pl="SILENCE" style="grid-area:4/5">SILENCE</button>
+                </div>
+                <div class="pl-name">CASSETTE PUMP · 2 LINES</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sq" id="sq" hidden>
+            <div class="sq-poles" aria-hidden="true"><i></i><i></i></div>
+            <div class="sq-case">
+              <div class="sq-front">
+                <div class="sq-brand">Single-channel pump</div>
+                <div class="sq-screen" id="sqScreen" aria-live="polite"></div>
+                <div class="sq-softkeys">
+                  <button class="sqk" data-i="0" aria-label="Soft key 1"></button><button class="sqk" data-i="1" aria-label="Soft key 2"></button>
+                  <button class="sqk" data-i="2" aria-label="Soft key 3"></button><button class="sqk" data-i="3" aria-label="Soft key 4"></button>
+                </div>
+                <div class="sq-hard">
+                  <button class="sqh power" id="sqPower" aria-label="On/Off"><span aria-hidden="true">⏻</span></button>
+                  <button class="sqh" data-sq="SCAN" aria-label="Scan"><span class="scan-ico" aria-hidden="true"></span></button>
+                  <button class="sqh ok" data-sq="OK">OK</button>
+                  <button class="sqh" data-sq="RUNSTOP" aria-label="Run/Stop"><span class="rs-ico" aria-hidden="true">▶︎<i>❚❚</i></span></button>
+                </div>
+                <div class="sq-pad">
+                  <button class="sqn" data-sq="0"><b>0</b></button><button class="sqn" data-sq="1"><small>ABC</small><b>1</b></button><button class="sqn" data-sq="2"><small>DEF</small><b>2</b></button><button class="sqn" data-sq="3"><small>GHI</small><b>3</b></button>
+                  <button class="sqn" data-sq="."><b>•</b></button><button class="sqn" data-sq="4"><small>JKL</small><b>4</b></button><button class="sqn" data-sq="5"><small>MNO</small><b>5</b></button><button class="sqn" data-sq="6"><small>PQR</small><b>6</b></button>
+                  <span class="sq-ir" title="Infrared port" aria-hidden="true"></span><button class="sqn" data-sq="7"><small>STU</small><b>7</b></button><button class="sqn" data-sq="8"><small>VWX</small><b>8</b></button><button class="sqn" data-sq="9"><small>YZ</small><b>9</b></button>
+                </div>
+                <div class="sq-foot"><span class="led" id="sqLed"></span><span>LARGE VOLUME PUMP</span></div>
+              </div>
+              <div class="sq-door">
+                <svg viewBox="0 0 100 300" aria-hidden="true">
+                  <rect x="44" y="0" width="12" height="300" rx="4" fill="#f2f6f5" stroke="#8d9795" class="tube"></rect>
+                  <rect x="26" y="110" width="48" height="80" rx="6" fill="#b4bdbb" stroke="#8d9795"></rect>
+                  <g class="drops"><circle class="drop" cx="50" cy="40" r="3.5"></circle><circle class="drop" cx="50" cy="210" r="3.5" style="animation-delay:.6s"></circle></g>
+                </svg>
+                <div class="door-state">SET LOADED</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section class="panel bedside" aria-labelledby="bedsideTitle">
+          <h2 id="bedsideTitle">Bedside: tubing, clamps and bags</h2>
+          <div class="bedside-grid" id="bedside"></div>
+        </section>
+      </div>
+
+      <aside class="coach" id="coach">
+        <div class="panel picker">
+          <label for="scenarioSelect">Mode</label>
+          <select id="scenarioSelect"></select>
+          <p class="summary" id="scenarioSummary"></p>
+          <div class="row">
+            <button class="btn-plain" id="restartBtn">Restart</button>
+          </div>
+        </div>
+        <div id="patientBand"></div>
+        <div class="orders" id="orders"></div>
+        <div class="vitals" id="vitals"></div>
+        <div id="decisions"></div>
+        <div class="panel goals" id="goals"></div>
+        <div id="debrief"></div>
+        <details class="panel history" id="history">
+          <summary>Pump event history</summary>
+          <ol id="historyList"></ol>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= DRUG LIBRARY ================= -->
+  <section class="view" id="view-library" role="tabpanel" aria-labelledby="tab-library" hidden>
+    <p class="intro">This practice library works like a hospital's Guardrails library. Each care-area profile has its own list and its own limits. A <b>soft limit</b> asks you to confirm, and you override only after checking the order. A <b>hard limit</b> cannot be overridden. Values are teaching examples. Your facility's pharmacy builds the real library.</p>
+    <p class="intro only-plum"><b>Dual-line cassette pump:</b> this pump's drug list has names only, with no limits. The table below is still the teaching reference for concentrations and safe dose ranges. The pump will not warn you if you go outside them.</p>
+    <div class="lib-controls">
+      <label for="libProfile">Profile</label>
+      <select id="libProfile"></select>
+      <input id="libSearch" type="search" placeholder="Search drug name" aria-label="Search drug name">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Drug</th><th>Concentration(s)</th><th>Dosing unit</th><th>Soft min</th><th>Soft max</th><th>Hard max</th><th>Notes</th></tr></thead>
+        <tbody id="libBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= BASICS ================= -->
+  <section class="view" id="view-basics" role="tabpanel" aria-labelledby="tab-basics" hidden>
+    <div class="basics">
+      <div class="panel only-mod">
+        <h3>Parts of the pump</h3>
+        <ul>
+          <li><b>PC unit</b> (center): the screen, 5 soft keys on each side, 4 soft keys under the screen, number keys, CLEAR, SILENCE, OPTIONS and SYSTEM ON.</li>
+          <li><b>Pump modules</b>: Channel A is on the left, Channel B on the right. CHANNEL SELECT opens that channel on the screen. PAUSE, RESTART and CHANNEL OFF control only that channel.</li>
+          <li><b>Soft keys</b>: blank arrow keys. Their job is written on the screen next to them (for example RATE, VTBI, DOSE, START).</li>
+          <li><b>Prompt line</b>: the line starting with <b>&gt;</b> tells you the next step, such as <i>&gt;Select Drug</i> or <i>&gt;Press START</i>.</li>
+          <li><b>Module display</b>: scrolls the drug name and dose and shows the rate, even when the screen is on another channel.</li>
+        </ul>
+      </div>
+      <div class="panel only-mod">
+        <h3>Programming a primary infusion</h3>
+        <ol>
+          <li>Check the order, the patient (two identifiers) and the bag label.</li>
+          <li>Spike the bag, prime the tubing, and load the set in a channel.</li>
+          <li>SYSTEM ON → watch the self test → <b>New Patient? Yes</b> → select the unit <b>profile</b> → Yes.</li>
+          <li>Type the <b>patient ID</b> from the armband → CONFIRM.</li>
+          <li>Press <b>CHANNEL SELECT</b> on the module → Infusion Menu → <b>Guardrails Drugs</b> or <b>Guardrails IV Fluids</b>.</li>
+          <li>Use the letter keys (A-E … U-Z) or PAGE DOWN to find the drug. Pick the concentration that matches the bag → <b>Yes</b>.</li>
+          <li>For high-alert drugs read the advisory → CONFIRM. On Drug Setup enter PATIENT WEIGHT if asked → NEXT.</li>
+          <li>Press RATE or DOSE and type the value. Press VTBI and type the volume.</li>
+          <li>Trace the line, open the clamp, check the screen against the order, press the <b>START</b> soft key.</li>
+        </ol>
+      </div>
+      <div class="panel only-mod">
+        <h3>Secondary (IVPB) set-up</h3>
+        <ol>
+          <li>Connect secondary tubing to the port <b>above</b> the pump on the primary line.</li>
+          <li>Hang the secondary bag <b>higher</b> than the primary (lower the primary with the extension hook).</li>
+          <li><b>Open the secondary clamp.</b> A closed clamp means the pump pulls primary fluid instead.</li>
+          <li>CHANNEL SELECT → <b>SECONDARY</b> soft key → drug → Yes.</li>
+          <li>VTBI fills in with the bag volume. Type the DURATION (for 30 min type 30; for 1 h 30 min type 130).</li>
+          <li>Prompt reads <i>&gt;Verify Secondary Clamp Open, Then Press START</i>. Callback ON makes the pump alert when it finishes.</li>
+          <li>The primary resumes automatically at its own rate.</li>
+        </ol>
+      </div>
+      <div class="panel only-sq">
+        <h3>Parts of the pump</h3>
+        <ul>
+          <li><b>Color screen</b> (top): the blue title bar shows the care area. The drug name and concentration sit under it.</li>
+          <li><b>Four round soft keys</b> under the screen. Their job is printed on the screen just above each key (for example <i>yes</i>, <i>no</i>, <i>back</i>, <i>dose change</i>).</li>
+          <li><b>Hard keys</b>: ON/OFF, SCAN (barcode), <b>OK</b> (confirms the highlighted field or list choice) and <b>RUN/STOP</b> (starts or stops the infusion).</li>
+          <li><b>Keypad</b>: numbers 0–9 and a decimal point. On the Drug Search screen the same keys type letters: press 1 once for A, twice for B, three times for C.</li>
+          <li><b>Door</b> on the right holds the IV set. One pump runs one channel. A secondary runs through the same channel and the primary resumes when it ends.</li>
+        </ul>
+      </div>
+      <div class="panel only-sq">
+        <h3>Programming a primary infusion</h3>
+        <ol>
+          <li>Check the order, the patient (two identifiers) and the bag label. Prime the set, load it and close the door.</li>
+          <li>ON/OFF → <b>New Patient? yes</b> → use ▲ ▼ to pick the <b>care area</b> → OK.</li>
+          <li><b>Drug Search</b>: type the first two letters of the drug name on the keypad (the letters wait about a second, then lock in). Or type one letter and press OK.</li>
+          <li>Pick the drug with ▲ ▼ → OK. Pick the concentration that matches the bag → OK. <b>CONFIRM → yes</b>. Read any clinical advisory → continue.</li>
+          <li>Drug Setup: type <b>Patient Weight</b> → OK (if asked), then <b>Dose</b> (or <b>Rate</b>) → OK, then <b>VTBI</b> → OK. Time calculates for you.</li>
+          <li>Check every value against the order, press <b>RUN/STOP</b>, answer <b>Check Flow</b> (clamps open, no kinks, drops falling) → yes.</li>
+          <li>Titrate from the RUN screen with <b>dose change</b> (or rate change): type the new value → OK → RUN/STOP.</li>
+        </ol>
+      </div>
+      <div class="panel only-sq">
+        <h3>Secondary (IVPB) set-up</h3>
+        <ol>
+          <li>Connect the secondary set to the upper Y-site on the primary line. Lower the primary bag on the hanger so the secondary hangs <b>higher</b>. Open the secondary clamp.</li>
+          <li>A secondary can only be programmed while the pump is <b>stopped</b>. Press RUN/STOP → <b>program pri/sec</b> → review the primary → <b>program secndry</b>.</li>
+          <li>Search for the drug → OK → yes. A watermark <b>2</b> shows you are on the secondary.</li>
+          <li>VTBI fills in with the bag volume → OK. The reminder says secondary VTBI should equal the bag volume → OK.</li>
+          <li>Type the <b>Time</b> as hours and minutes (30 min = 30, 1 h 30 min = 130) → OK. The rate calculates.</li>
+          <li>RUN/STOP → Secondary Check Flow: drops falling in the <b>secondary</b> chamber and not the primary → yes. The primary resumes by itself when the secondary is done.</li>
+        </ol>
+      </div>
+      <div class="panel only-plum">
+        <h3>Parts of the pump</h3>
+        <ul>
+          <li><b>Cassette</b> (left): one cassette with two inlets. <b>Line A</b> is the primary inlet, <b>Line B</b> the secondary inlet. One line goes to the patient.</li>
+          <li><b>Screen</b>: the main delivery screen shows A on the left and B on the right (status, rate, volume infused). The drop symbols above the screen flash while a line is pumping.</li>
+          <li><b>Four soft keys</b> (▲) under the screen: their job is printed just above them (for example <i>A</i>, <i>B</i>, <i>Therapy</i>, <i>Cancel/Back</i>).</li>
+          <li><b>SELECT ▲▼</b> moves the highlight between fields and list items. Typing replaces the highlighted value. <b>CLEAR</b> empties the field.</li>
+          <li><b>START</b> starts or accepts a change, <b>STOP</b> stops a line, <b>SILENCE</b> quiets an alarm.</li>
+        </ul>
+      </div>
+      <div class="panel only-plum">
+        <h3>Programming a line</h3>
+        <ol>
+          <li>ON/OFF → self test → <b>New Patient? Yes</b> → select the <b>unit</b> (SELECT ▲▼) → Choose.</li>
+          <li>Press <b>[A]</b>: the unit's <b>medication list</b> opens. Scroll with SELECT ▲▼ or Page Down, or jump by letter on the number keys (1 = A, B, C; 2 = D, E, F …) → <b>Enter</b>.</li>
+          <li><b>Fluids and IVPB</b>: type the Rate → ▼ → type the VTBI. Duration calculates. Press <b>START</b>.</li>
+          <li><b>Dose-based drips</b>: after the drug, choose the dose units → Choose → container units → Choose.</li>
+          <li>Type the <b>drug amount</b> and <b>bag volume</b> from the bag label, and the <b>weight</b> if the dose is per kg. Then the <b>Dose</b> and <b>VTBI</b>. Rate calculates.</li>
+          <li><b>START</b> → <i>Confirm Program?</i> check dose, drug, concentration and weight → <b>Yes</b>.</li>
+          <li>Titrate: <b>[A]</b> while running, type the new Dose (or Rate), <b>START</b>.</li>
+          <li>Duration is typed as hours and minutes: 30 = 30 min, 130 = 1 hr 30 min.</li>
+        </ol>
+      </div>
+      <div class="panel only-plum">
+        <h3>Piggyback on Line B</h3>
+        <ol>
+          <li>Attach the secondary container to the <b>secondary inlet</b> of the cassette (no need to hang it higher).</li>
+          <li>With Line A pumping, press <b>[B]</b>: the medication list comes up again. Pick the drug → Enter. The program screen shows <b>Mode Piggyback</b> (Change Mode switches to Concurrent).</li>
+          <li>Type the Rate and VTBI (or VTBI and Duration). Press <b>START</b>.</li>
+          <li>Line A shows <b>DELAYED</b> while B runs, then restarts by itself when B's VTBI is done.</li>
+          <li><b>Concurrent</b> runs A and B at the same time, each at its own rate.</li>
+        </ol>
+      </div>
+      <div class="panel only-plum">
+        <h3>No dose limits on this pump</h3>
+        <p>This model's drug list holds drug <b>names</b> only. It has no soft or hard limits, so it will not stop a wrong dose, a wrong concentration or a wrong weight. You type the concentration yourself, so check it against the bag label and get an independent double check for high-alert drugs.</p>
+      </div>
+      <div class="panel only-space">
+        <h3>Parts of the pump</h3>
+        <ul>
+          <li><b>Display</b>: four lines, white on black. The top line shows PRIM or SEC, the drug and <b>START</b> when the program is ready. The highlighted (white) row is the one you are on.</li>
+          <li><b>No number keys.</b> Values are dialed in: <b>◀ ▶</b> move to a digit (the white box), <b>▲ ▼</b> change it, <b>OK</b> confirms. Example: 9.5 = ▲ 9 times on the ones digit, ▶ once, ▲ 5 times.</li>
+          <li><b>◀</b> also selects: it opens the highlighted value or picks a list item, the same as OK.</li>
+          <li><b>C</b> clears a value (press again to leave the editor), or goes back one screen. <b>Start/Stop</b> starts or stops. <b>BOL</b> is bolus.</li>
+          <li>Lights above the display: <b>yellow</b> pre-alarm/reminder, <b>green</b> infusing, <b>red</b> alarm.</li>
+        </ul>
+      </div>
+      <div class="panel only-space">
+        <h3>Programming a primary</h3>
+        <ol>
+          <li>On/Off → Self-test → <i>New patient?</i> <b>Yes ▲</b> → <i>Press OK to program an infusion</i> → OK.</li>
+          <li>Select the <b>Care Unit</b> (▲▼, OK). Drug list: ▲▼ through the list, <b>▶</b> jumps ABC → DEF → GHI. OK to select, then the concentration that matches the bag.</li>
+          <li>High-alert drugs show an advisory: OK. For per-kg doses the <b>Weight</b> editor opens first.</li>
+          <li>The <b>Doserate</b> (or Rate) editor opens: dial the value, OK. A soft limit asks <i>Override?</i> ▲ Yes / ▼ No. A hard limit stops the editor at the limit and shows a message.</li>
+          <li>▼ to <b>VTBI</b> (required), OK, dial it, OK. Time calculates. <b>START</b> appears on the top line.</li>
+          <li>Check everything against the order, press <b>Start/Stop</b>.</li>
+          <li>Titrate while running: press <b>◀</b>, dial the new doserate, <b>OK</b>. It is not active until you press OK.</li>
+        </ol>
+      </div>
+      <div class="panel only-space">
+        <h3>SECondary (piggyback)</h3>
+        <ol>
+          <li>Hang the secondary at least 8 inches above the primary and connect it to the port above the pump.</li>
+          <li>Press <b>Start/Stop</b> to stop the primary. ▼ to <b>SECondary</b> → OK → <b>New SECondary</b> → OK.</li>
+          <li>Pick the drug and concentration. VTBI fills in with the bag volume: check it, OK, OK.</li>
+          <li>▼ to <b>Time</b>, dial hours:minutes, OK. The rate calculates.</li>
+          <li>Start/Stop → <i>Check bag height, open SECondary clamp</i> → Start/Stop again. The primary resumes on its own when the SEC is done.</li>
+        </ol>
+      </div>
+      <div class="panel only-syr">
+        <h3>Parts of the syringe pump</h3>
+        <ul>
+          <li><b>Syringe</b> on top: the barrel clamp holds the barrel, the plunger driver pushes the plunger. The pump reads the syringe brand and size: check it on the <i>Load syringe</i> screen.</li>
+          <li><b>Green screen</b>: the drug program name across the top, the profile (NICU, PICU) on the right. Menus are numbered: <b>press the number</b> to pick.</li>
+          <li><b>Four orange soft keys</b> under the screen (CHG PROFILE, MORE, CHG DOSE, OPTIONS …) and <b>BACK</b>.</li>
+          <li><b>Keypad</b>: type numbers, <b>ENTER</b> confirms. <b>START</b>, <b>STOP</b>, <b>BOLUS</b> across the top; <b>POWER</b> and <b>SILENCE</b> on the left.</li>
+        </ul>
+      </div>
+      <div class="panel only-syr">
+        <h3>Programming the syringe pump</h3>
+        <ol>
+          <li>POWER → self test (do not touch the plunger driver).</li>
+          <li><b>Select the profile</b> (care area) by its number: NICU, PICU/CCU, Heme/Onc and AcuteCare each have a <b>Continuous</b> and an <b>Intermittent</b> profile. MORE shows AcuteCare, Transport and ER.</li>
+          <li><b>Library menu</b>: pick the drug's letter group (A-B, C-D, E-G, H-L, M-O, P-R, S-Z), then the drug program. 8 = <b>Blood Products</b>. MORE shows <b>mL/hr</b>, <b>Volume/Time</b> and <b>Recall last settings</b> (no library limits). CHG PROFILE goes back to the profiles.</li>
+          <li><b>Select syringe type</b>: B-D, Monoject or Terumo.</li>
+          <li><b>Load the syringe</b>: barrel clamp up, flange in the clip, plunger driver against the plunger, clamp down. The pump recognizes the size; <b>1 mL and 3 mL syringes must be confirmed</b>.</li>
+          <li><b>Patient weight</b> → ENTER, then <b>re-enter the weight</b> to confirm it. Then the <b>dose</b> (HIGH and LOW limits show on the screen) → ENTER, and the <b>time</b> for intermittent doses (30 = 30 min, 130 = 1 hr 30 min). CLEAR and BACKSPACE fix typing.</li>
+          <li>The prompt alternates <i>Press START to begin</i> / <i>Press BOLUS to prime</i>. To prime: press <b>BOLUS</b>, then <b>press and hold BOLUS</b> until fluid reaches the end of the tubing (priming volume shows), then <b>EXIT</b>.</li>
+          <li>Press <b>START</b>. When an intermittent or volume/time infusion finishes, the pump beeps: STOP, then <b>flush the line</b> if ordered. It warns when about 5 minutes are left (press SILENCE) and alarms when the syringe is empty.</li>
+          <li>Titrate a drip with <b>CHG DOSE</b> → new dose → ENTER → <b>START</b>.</li>
+        </ol>
+      </div>
+      <div class="panel">
+        <h3>Soft limits vs. hard limits</h3>
+        <p><b>Soft limit</b>: the dose is unusual for this care area. Stop, re-read the order, recheck your math and the patient's weight. Override only if the order is correct and verified. Overrides are recorded.</p>
+        <p><b>Hard limit</b>: the dose is unsafe for this care area. The pump will not run it. Re-enter or hold and call the provider or pharmacist.</p>
+        <p><b>Basic Infusion</b> (on the single-channel pump: <i>not in library</i>, Basic Mode) skips all limits. Never use it to get around an alert, and never for high-alert medications.</p>
+      </div>
+      <div class="panel">
+        <h3>Vasopressors: mcg/min or mcg/kg/min?</h3>
+        <p>Norepinephrine, epinephrine and phenylephrine each have <b>two library entries</b> for the same bag: the plain entry doses in <b>mcg/min</b>, the <b>weight-based</b> entry in <b>mcg/kg/min</b>. Read the units in the order and pick the matching entry. 0.1 mcg/kg/min is not 0.1 mcg/min: picking the wrong one is an 80-fold error for an 80 kg patient.</p>
+        <p>On the dual-line cassette pump there is one drug name: choose the dose units (mcg/min or mcg/kg/min) on the Dose Calculation screen and enter the weight.</p>
+      </div>
+      <div class="panel wide">
+        <h3>Dose calculation formulas</h3>
+        <div class="calc">
+concentration (per mL) = drug amount in bag ÷ bag volume (mL)<br>
+mL/h = dose per hr ÷ concentration<br><br>
+units/kg/hr &nbsp;: mL/h = (dose × kg) ÷ (units/mL)<br>
+&nbsp;&nbsp;Heparin 15 units/kg/hr × 70 kg = 1,050 units/hr ÷ 100 units/mL = <b>10.5 mL/h</b><br>
+mcg/min &nbsp;&nbsp;&nbsp;&nbsp;: mL/h = (dose × 60) ÷ (mcg/mL)<br>
+&nbsp;&nbsp;Norepinephrine 8 mg/250 mL = 32 mcg/mL; 6 mcg/min × 60 = 360 ÷ 32 = <b>11.3 mL/h</b><br>
+mcg/kg/min &nbsp;: mL/h = (dose × kg × 60) ÷ (mcg/mL)<br>&nbsp;&nbsp;Norepinephrine (weight-based) 0.1 mcg/kg/min × 80 kg × 60 = 480 ÷ 32 = <b>15 mL/h</b><br>
+milliunits/min: Oxytocin 30 units/500 mL = 60 mU/mL; 6 mU/min × 60 = 360 ÷ 60 = <b>6 mL/h</b><br>
+volume/time : mL/h = mL ÷ hours &nbsp;&nbsp;(250 mL over 90 min = 250 ÷ 1.5 = <b>166.7 mL/h</b>)
+        </div>
+      </div>
+      <div class="panel wide">
+        <h3>Alarm troubleshooting</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Alarm</th><th>Likely cause</th><th>What to do</th></tr></thead>
+            <tbody>
+              <tr><td>Patient side occlusion</td><td>Kinked tubing, closed slide clamp, bent arm, infiltrated IV</td><td>Silence. Look at the site and the line from the pump to the patient. Straighten, unclamp, assess for infiltration. Press RESTART.</td></tr>
+              <tr><td>Fluid side occlusion</td><td>Roller clamp closed above the pump, spike not open, empty bag</td><td>Open the roller clamp, check the spike and bag. Press RESTART.</td></tr>
+              <tr><td>Air in line</td><td>Tubing not fully primed, bag ran dry, bubbles from a new bag</td><td>Pause, open the door, remove the air by priming or using a port below the air, reload the set. Press RESTART.</td></tr>
+              <tr><td>Infusion complete / KVO</td><td>VTBI reached</td><td>Hang a new bag if ordered, CHANNEL SELECT, enter a new VTBI, press START. Or turn the channel off and flush/lock the line.</td></tr>
+              <tr><td>Channel paused too long</td><td>Channel paused over 2 minutes</td><td>Resume with RESTART, or turn the channel off if the infusion is stopped.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel wide">
+        <h3>Safety habits that prevent pump errors</h3>
+        <ul>
+          <li>Always use the drug library. Match the concentration to the bag label.</li>
+          <li>Titrate by <b>dose</b>, not by rate, so the library checks the new dose.</li>
+          <li>Independent double check for high-alert drips (heparin, insulin, vasopressors, opioids, oxytocin, magnesium).</li>
+          <li>Set VTBI to the ordered volume, especially for boluses and pediatrics, not automatically to the bag size.</li>
+          <li>Trace every line from bag to pump to patient at start, at handoff, and whenever a new line is added.</li>
+          <li>Check the pump against the MAR at the start of every shift and after every change.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><b>For education only.</b> This simulator is modeled on the general workflow of large-volume pumps with dose error reduction software (for example, a PC unit with LVP modules and a Guardrails-style library). It is not a copy of any manufacturer's software and is not affiliated with or endorsed by BD. The single-channel pump is modeled on the general workflow of color-screen pumps with an onboard drug library and is not affiliated with or endorsed by Baxter. The dual-line cassette pump is modeled on the general workflow of cassette pumps with two inlet lines and is not affiliated with or endorsed by ICU Medical or Hospira. The compact arrow-key pump is modeled on the general workflow of compact pumps that enter values with arrow keys and is not affiliated with or endorsed by B. Braun. The syringe pump is modeled on the general workflow of syringe pumps with a medication safety library and is not affiliated with or endorsed by Smiths Medical or ICU Medical. Alaris, Guardrails, Spectrum, Spectrum IQ, Plum A+, Infusomat, Medfusion and PharmGuard are trademarks of their owners.</p>
+  <p>Drug concentrations and limits are teaching values. Always follow your facility's library, policies, and the manufacturer's directions for use. Practice patients and orders are made up.</p>
+</footer>
+<!--BODY-END-->
+<script>window.IVP_CONFIG = { device: "mod", mode: "skills-l2", noOffline: true };</script>
+<script src="js/library.js?v=2026.12.04.1"></script>
+<script src="js/pump.js?v=2026.12.04.1"></script>
+<script src="js/spectrum.js?v=2026.12.04.1"></script>
+<script src="js/plum.js?v=2026.12.04.1"></script>
+<script src="js/space.js?v=2026.12.04.1"></script>
+<script src="js/syringe.js?v=2026.12.04.1"></script>
+<script src="js/scenarios.js?v=2026.12.04.1"></script>
+<script src="js/level1.js?v=2026.12.04.1"></script>
+<script src="js/practice.js?v=2026.12.04.1"></script>
+<script src="js/app.js?v=2026.12.04.1"></script>
+</body>
+</html>

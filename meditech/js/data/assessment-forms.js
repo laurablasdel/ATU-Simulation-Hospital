@@ -196,7 +196,7 @@ window.ASSESSMENT_FORMS = {
     intro: 'Document the peripheral IV you inserted. Fluids and medications are charted on the MAR, not here.',
     sections: [
       { id: 'ins', title: 'Insertion', fields: [
-        { id: 'indication', label: 'Indication', type: 'select', options: ['Surgery — additional access', 'IV fluids', 'IV medications', 'Blood products', 'Other'] },
+        { id: 'indication', label: 'Indication', type: 'select', options: ['Surgery / pre-op access', 'IV fluids', 'IV medications', 'Blood products', 'Other'] },
         { id: 'device', label: 'Device', type: 'select', options: ['Peripheral IV catheter', 'Midline catheter'] },
         { id: 'gauge', label: 'Gauge', type: 'select', options: ['24 gauge', '22 gauge', '20 gauge', '18 gauge', '16 gauge'] },
         { id: 'site', label: 'Site', type: 'select', options: ['Right hand', 'Left hand', 'Right forearm', 'Left forearm', 'Right antecubital', 'Left antecubital', 'Right upper arm', 'Left upper arm'] },

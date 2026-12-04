@@ -26,14 +26,34 @@
   const chart = (pid, tab) => `#/patient/${pid}/${tab}`;
   const vals = items => '<div class="tut-vals">' + items.map(i => `<div>• ${i}</div>`).join('') + '</div>';
   const hint = text => `<details class="sg-hint"><summary>💡 Hint</summary><div>${text}</div></details>`;
+  // IV station: the practice IV pump (modular pump, Natasha's orders), opened in its own tab and reused.
+  // A real link (works with popup blockers and on iPads). If the pump tab is already open, switch to it
+  // instead of reloading it, so the LR the student programmed is still running for the piggyback.
+  const pumpBtn = label => C.skillsPumpUrl ? `<a class="btn btn-block sg-pump" href="${esc(C.skillsPumpUrl)}" target="atuL2Pump" data-tut="pump">🩺 ${label}</a>` : '';
+  const openPump = e => {
+    let w = null;
+    try { w = window.open('', 'atuL2Pump'); } catch (err) { w = null; }
+    if (!w) return; // blocked: the link opens the pump itself
+    let blank = true;
+    try { blank = w.location.href === 'about:blank'; } catch (err) { blank = false; } // another site = the pump is already open
+    if (!blank) { e.preventDefault(); w.focus(); }
+  };
   const fmtClock = hhmm => { const [h, m] = hhmm.split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
   const addMin = (hhmm, n) => { const [h, m] = hhmm.split(':').map(Number); const t = h * 60 + m + n; return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
   const fmtDur = ms => { const s = Math.max(0, Math.round(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
     return h ? `${h} hr ${m} min` : m ? `${m} min ${sec} sec` : `${sec} sec`; };
   const fmtTS = t => t ? new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '—';
 
-  /* ---------- Whose charting counts: only this student's own entries ---------- */
+  /* ---------- Shared devices: each signed-in student charts on their own copy of both charts ----------
+   * Without this, a second student on the same iPad or lab computer would find the first student's
+   * cefazolin already given (and be blocked from giving it). Charting is kept per student name on the device. */
   const lc = v => String(v || '').trim().toLowerCase();
+  const baseDoc = Store.doc.bind(Store), baseSaveDoc = Store.saveDoc.bind(Store);
+  const docKey = pid => { const s = Store.session(); return s && s.name ? `${pid}~${lc(s.name)}` : pid; };
+  Store.doc = pid => baseDoc(docKey(pid));
+  Store.saveDoc = (pid, d) => baseSaveDoc(docKey(pid), d);
+
+  /* ---------- Whose charting counts: only this student's own entries ---------- */
   function own(pid, section) {
     const s = Store.session() || {};
     return (Store.doc(pid)[section] || []).filter(e => e.status === 'active' && e.user && lc(e.user.name) === lc(s.name));
@@ -70,32 +90,31 @@
   const CONTENT = {
     iv: {
       pid: MOM,
-      parts: [
-        { label: 'Part 1 — IVPB', room: 'Dean 205', faculty: 'Harless', tasks: ['iv-open', 'iv-ivpb'] },
-        { label: 'Part 2 — IV start and fluids', room: 'Dean 220 (Skills Lab)', faculty: 'Keeling', tasks: ['iv-insert', 'iv-lr'] }
-      ],
-      scene: '<strong>Before surgery, Labor &amp; Delivery.</strong> Natasha Romanoff, 34, is NPO for her scheduled cesarean birth. She has a 20 gauge saline lock in her <strong>left forearm</strong>. Pharmacy sent her pre-op antibiotic, and anesthesia wants a second, larger IV before surgery.',
+      scene: '<strong>Before surgery, Labor &amp; Delivery.</strong> Natasha Romanoff, 34, is NPO for her scheduled cesarean birth. She does <strong>not</strong> have an IV yet. Start her IV, hang her maintenance fluid, then give her pre-op antibiotic as an IV piggyback.<br><strong>Practice bags:</strong> both bags at the station are <strong>250 mL and unlabeled</strong>. The <strong>practice labels on the MAR</strong> tell you which bag is which — scan them before you hang each bag.',
       keys: { 'iv-insert': ['form:iv-insert'] },
-      labels: { 'iv-ivpb': ['l2-cefazolin'], 'iv-lr': ['l2-lr'] },
+      labels: { 'iv-lr': ['l2-lr'], 'iv-ivpb': ['l2-cefazolin'] },
       tasks: [
         openTask('iv', MOM),
-        { id: 'iv-ivpb', pid: MOM, title: 'Give the cefazolin IVPB on the MAR',
-          how: 'Select <strong>Document ▾ → Mar</strong>. Read the cefazolin order and its instructions. Tap the <strong>wristband</strong> practice label first, then the <strong>cefazolin</strong> pharmacy label. Chart the dose you gave, the route, and the IV site you used. Select <strong>Save</strong>, review, then <strong>Document</strong>.'
-            + hint('Use the IV she already has (the saline lock). Check the order instructions for how long the piggyback runs, and add it in the <strong>Comment</strong>. Rights of medication administration: right patient, drug, dose, route, time — and right documentation.'),
-          show: marSteps(MOM, '.tut-label[data-med="l2-cefazolin"]'),
-          done: () => own(MOM, 'mar').some(e => e.data.medId === 'l2-cefazolin' && e.data.action === 'Given') },
-        { id: 'iv-insert', pid: MOM, title: 'Document the IV you inserted',
+        { id: 'iv-insert', pid: MOM, title: 'Start the IV and document it',
           how: 'Start the 18 gauge IV at the station. Then select <strong>Document</strong> (the Worklist), check <strong>Peripheral IV Insertion</strong>, select <strong>Document</strong>, and chart what you did:'
             + vals(['Indication, device, gauge, and site', 'Number of attempts and who inserted it (you, SN)', 'Skin prep, blood return, flush, and patency', 'Site assessment and dressing — was it labeled?', 'How the patient tolerated it'])
             + 'Then select <strong>Sign &amp; Save</strong>.'
-            + hint('Check the order for the gauge anesthesia asked for. Her first IV is in the left forearm — where did you place this one?'),
+            + hint('Check the order for the gauge anesthesia asked for. Chart the site where you actually placed the IV.'),
           show: worklistSteps(MOM, 'form:iv-insert'),
           done: formDone(MOM, 'iv-insert') },
         { id: 'iv-lr', pid: MOM, title: 'Hang the lactated Ringer\'s on the MAR',
-          how: 'On the <strong>MAR</strong>, tap the <strong>wristband</strong>, then the <strong>lactated Ringer\'s</strong> label. Choose <strong>Started / hung</strong>, confirm the ordered rate, choose the site of the IV you just started, then <strong>Save</strong> and <strong>Document</strong>.'
-            + hint('The rate is in the order. Fluids run through the new, larger IV.'),
+          how: 'Select <strong>Document ▾ → Mar</strong>. Tap the <strong>wristband</strong> practice label first, then the <strong>lactated Ringer\'s</strong> label. Choose <strong>Started / hung</strong>, confirm the ordered rate, choose the site of the IV you just started, then <strong>Save</strong> and <strong>Document</strong>.'
+            + '<br>Then program the LR on the practice pump. Keep the pump tab open — you will use it again for the piggyback.'
+            + pumpBtn('Open the IV pump')
+            + hint('The rate is in the order (250 mL bag at 125 mL/hr). This is the primary (main) line that the piggyback will run into. The bag has no label — the LR practice label on the MAR is how you identify it. On the pump, the pump’s own checklist walks you through each key.'),
           show: marSteps(MOM, '.tut-label[data-med="l2-lr"]'),
-          done: () => own(MOM, 'mar').some(e => e.data.medId === 'l2-lr' && /Started/.test(e.data.action || '')) }
+          done: () => own(MOM, 'mar').some(e => e.data.medId === 'l2-lr' && /Started/.test(e.data.action || '')) },
+        { id: 'iv-ivpb', pid: MOM, title: 'Give the cefazolin IVPB on the MAR',
+          how: 'On the <strong>MAR</strong>, read the cefazolin order and its instructions. Program the piggyback on the practice pump (<strong>SECONDARY</strong>), then come back. Tap the <strong>wristband</strong>, then the <strong>cefazolin</strong> pharmacy label. Chart the dose you gave, the route, and the IV site. Select <strong>Save</strong>, review, then <strong>Document</strong>.'
+            + pumpBtn('Back to the IV pump')
+            + hint('The piggyback runs into the LR line, so the site is the same IV. Read the order instructions: the bag volume and how long it runs. What pump rate (mL/hr) do you set? Put the volume, time, and rate in the <strong>Comment</strong>. Hang the piggyback higher than the primary bag. Rights of medication administration: right patient, drug, dose, route, time — and right documentation.'),
+          show: marSteps(MOM, '.tut-label[data-med="l2-cefazolin"]'),
+          done: () => own(MOM, 'mar').some(e => e.data.medId === 'l2-cefazolin' && e.data.action === 'Given') }
       ]
     },
     surg: {
@@ -340,6 +359,7 @@
 
   function bind(el, st) {
     const on = (sel, fn) => el.querySelectorAll(sel).forEach(b => b.addEventListener('click', fn));
+    on('[data-tut="pump"]', openPump);
     on('[data-tut="collapse"]', () => { st.collapsed = true; save(st); render(); });
     on('[data-tut="expand"]', () => { st.collapsed = false; save(st); render(); });
     on('[data-tut="summary"]', () => summary());
@@ -352,6 +372,9 @@
     on('[data-tut="regroup"]', () => { st.pick = st.group; st.group = ''; save(st); App.render(); });
     on('[data-tut="arrive"]', () => {
       const r = current(st); st.arrived[r.sid] = Date.now(); save(st);
+      // Start the chart clock fresh for this station, so scheduled doses (the cefazolin) are due now, not late
+      // because the chart was first opened at an earlier station. Charting already saved keeps its times.
+      Store.restartScenario(r.c.pid);
       UI.toast(`Welcome to ${r.s.name}. Follow the steps in the guide.`);
       location.hash = '#/census'; App.render();
     });

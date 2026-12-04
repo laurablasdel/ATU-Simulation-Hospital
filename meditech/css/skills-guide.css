@@ -41,3 +41,4 @@
 @media (max-width: 900px) {
   .sg-group { padding: 14px 4px; }
 }
+.sg-pump { margin: 8px 0 4px; background: #0b6e69; color: #fff; border-color: #0b6e69; font-weight: 700; }

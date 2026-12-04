@@ -8,7 +8,8 @@
  *           students must check the MRN and date of birth before charting.
  *
  * The guide (js/views/skills-guide.js) checks tasks against these ids:
- *   l2-cefazolin   cefazolin 2 g IVPB (IVPB station)      l2-lr   lactated Ringer's at 125 mL/hr (IV station)
+ *   l2-cefazolin   cefazolin 2 g in 250 mL IVPB over 30 min   l2-lr   lactated Ringer's 250 mL at 125 mL/hr (IV station)
+ *   Both practice bags at the station are 250 mL and unlabeled; the MAR practice labels identify them.
  * Scenario values students enter are in the guide text and in the Level 2 Skills Day answer key.
  */
 window.SIM_PATIENTS = [
@@ -48,7 +49,7 @@ window.SIM_PATIENTS = [
       Household: 'Lives with her adopted daughter Anastasia (7 months); her mother helps with childcare',
       'Cultural considerations': 'Accepts blood products'
     },
-    hpi: '34-year-old G1 P0 at 39 weeks 0 days with an uncomplicated pregnancy. The baby is in frank breech presentation after an unsuccessful external cephalic version at 37 weeks. Admitted this morning for a scheduled primary low transverse cesarean birth under spinal anesthesia. NPO since midnight. A 20 gauge saline lock was placed in her left forearm at pre-admission; anesthesia requests a second, larger IV for surgery. Her adopted daughter Anastasia was admitted to Pediatrics last night with RSV bronchiolitis; Natasha\'s mother is with Anastasia.',
+    hpi: '34-year-old G1 P0 at 39 weeks 0 days with an uncomplicated pregnancy. The baby is in frank breech presentation after an unsuccessful external cephalic version at 37 weeks. Admitted this morning for a scheduled primary low transverse cesarean birth under spinal anesthesia. NPO since midnight. No IV yet; anesthesia requests an 18 gauge IV before surgery. Her adopted daughter Anastasia was admitted to Pediatrics last night with RSV bronchiolitis; Natasha\'s mother is with Anastasia.',
     pmh: ['Latex allergy', 'No chronic medical conditions'],
     psh: ['Wisdom teeth extraction (age 19)'],
     familyHx: ['Hypertension — mother'],
@@ -64,7 +65,7 @@ window.SIM_PATIENTS = [
       { id: 'l2m-o2', cat: 'Code Status', text: 'Full Code', time: '05:30', by: 'Dr. Morgan Hayes' },
       { id: 'l2m-o3', cat: 'Diet', text: 'NPO', time: '05:30', by: 'Dr. Morgan Hayes' },
       { id: 'l2m-o4', cat: 'Nursing', text: 'Complete the pre-operative checklist before transfer to the OR. Latex precautions.', time: '05:30', by: 'Dr. Morgan Hayes' },
-      { id: 'l2m-o5', cat: 'Nursing', text: 'Insert a second peripheral IV, 18 gauge, for surgery', time: '05:30', by: 'Dr. Priya Shah (Anesthesia)' },
+      { id: 'l2m-o5', cat: 'Nursing', text: 'Insert peripheral IV, 18 gauge, before surgery', time: '05:30', by: 'Dr. Priya Shah (Anesthesia)' },
       { id: 'l2m-o6', cat: 'Nursing', text: 'Insert indwelling urinary catheter (latex-free) before surgery; to gravity drainage', time: '05:30', by: 'Dr. Morgan Hayes' },
       { id: 'l2m-o7', cat: 'Nursing', text: 'I & O every hour after surgery', time: '05:30', by: 'Dr. Morgan Hayes' },
       { id: 'l2m-o8', cat: 'Nursing', text: 'After birth: fundus and lochia checks every 15 minutes x 4, every 30 minutes x 2, then every hour x 2. Quantitative blood loss (QBL): weigh all pads and underpads. Notify provider for cumulative QBL of 1,000 mL or more, or a boggy fundus that does not firm with massage.', time: '05:30', by: 'Dr. Morgan Hayes' },
@@ -73,8 +74,8 @@ window.SIM_PATIENTS = [
     ],
     meds: [
       { id: 'l2-cefazolin', name: 'Cefazolin', dose: '2 g', route: 'IVPB', freq: 'Once — within 60 minutes before incision', type: 'scheduled', indication: 'Surgical site infection prevention', ordered: { time: '05:30' },
-        instructions: 'Mix 2 g in 100 mL 0.9% sodium chloride. Infuse IV piggyback over 30 minutes. Give within 60 minutes before the incision.', fixedTimes: true, doses: [{ at: 0 }] },
-      { id: 'l2-lr', name: 'Lactated Ringer\'s', dose: '125 mL/hr', route: 'IV infusion', freq: 'Continuous — 1,000 mL at 125 mL/hr', type: 'continuous', rate: '125 mL/hr', ordered: { time: '05:30' } }
+        instructions: 'Pharmacy bag: cefazolin 2 g in 250 mL 0.9% sodium chloride. Infuse as a piggyback into the primary line over 30 minutes. Give within 60 minutes before the incision.', fixedTimes: true, doses: [{ at: 75 }] },   // 75 min after admission (05:30) = 15 min after the chart clock starts (06:30)
+      { id: 'l2-lr', name: 'Lactated Ringer\'s', dose: '125 mL/hr', route: 'IV infusion', freq: 'Continuous — 250 mL bag at 125 mL/hr', type: 'continuous', rate: '125 mL/hr', ordered: { time: '05:30' } }
     ],
     vitals: [
       { time: '05:45', temp: 98.2, tempRoute: 'Oral', hr: 84, rr: 16, sbp: 118, dbp: 74, spo2: 99, o2: 'Room air', pain: 0, note: 'Admission. Fetal heart rate 140 bpm.', by: 'Admitting RN' }
@@ -96,8 +97,8 @@ window.SIM_PATIENTS = [
     ],
     imaging: [],
     notes: [
-      { id: 'l2m-hp', type: 'History & Physical', author: 'Dr. Morgan Hayes', time: '05:40', md: true, text: '**Reason for admission:** Scheduled primary cesarean birth.\n\n**HPI:** 34-year-old G1 P0 at 39 weeks 0 days, uncomplicated pregnancy. Persistent frank breech after an unsuccessful external cephalic version at 37 weeks. Desires cesarean birth after counseling.\n\n**Allergies:** Latex (hives). **Blood type:** A+, antibody screen negative. **GBS:** negative.\n\n**Exam:** Vital signs stable. Fetal heart rate 140 bpm, reactive.\n\n**Plan:**\n1. Primary low transverse cesarean section under spinal anesthesia this morning.\n2. NPO. Second IV (18 gauge). Lactated Ringer\'s at 125 mL/hr.\n3. Cefazolin 2 g IVPB within 60 minutes before incision.\n4. Latex-free indwelling urinary catheter before surgery.\n5. Latex precautions; OR notified.' },
-      { id: 'l2m-anes', type: 'Anesthesia Pre-Op Note', author: 'Dr. Priya Shah (Anesthesia)', time: '06:00', md: true, text: 'Airway assessed. Plan spinal anesthesia. NPO since midnight confirmed with patient. Requests a second IV, 18 gauge, before transfer to the OR. Latex allergy noted; latex-free OR set up.' }
+      { id: 'l2m-hp', type: 'History & Physical', author: 'Dr. Morgan Hayes', time: '05:40', md: true, text: '**Reason for admission:** Scheduled primary cesarean birth.\n\n**HPI:** 34-year-old G1 P0 at 39 weeks 0 days, uncomplicated pregnancy. Persistent frank breech after an unsuccessful external cephalic version at 37 weeks. Desires cesarean birth after counseling.\n\n**Allergies:** Latex (hives). **Blood type:** A+, antibody screen negative. **GBS:** negative.\n\n**Exam:** Vital signs stable. Fetal heart rate 140 bpm, reactive.\n\n**Plan:**\n1. Primary low transverse cesarean section under spinal anesthesia this morning.\n2. NPO. Peripheral IV, 18 gauge. Lactated Ringer\'s 250 mL at 125 mL/hr.\n3. Cefazolin 2 g in 250 mL NS IVPB over 30 minutes, within 60 minutes before incision.\n4. Latex-free indwelling urinary catheter before surgery.\n5. Latex precautions; OR notified.' },
+      { id: 'l2m-anes', type: 'Anesthesia Pre-Op Note', author: 'Dr. Priya Shah (Anesthesia)', time: '06:00', md: true, text: 'Airway assessed. Plan spinal anesthesia. NPO since midnight confirmed with patient. Requests an 18 gauge peripheral IV before transfer to the OR. Latex allergy noted; latex-free OR set up.' }
     ],
     documents: [
       { id: 'l2m-c-surg', title: 'Surgical Consent — Primary Low Transverse Cesarean Section', category: 'documents', md: '**Consent for Surgery**\n\nPatient: Natasha Romanoff · MRN L2-SKD-0412\n\nProcedure: Primary low transverse cesarean section.\n\nThe risks, benefits, and alternatives were explained, and my questions were answered.\n\nPatient signature: *Natasha Romanoff* · Witness: *Admitting RN* · Provider: *Dr. Morgan Hayes*' },
