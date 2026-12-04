@@ -82,7 +82,7 @@
   const openTask = (sid, pid, extra, tid) => ({
     id: tid || sid + '-open', pid, title: `Open ${PT(pid).name.first}'s chart`,
     how: `On the <strong>PCS Status Board</strong>, find <strong>${esc(ptName(pid))}</strong> — MRN <strong>${esc(PT(pid).mrn)}</strong>, DOB <strong>${esc(U.fmtDOB(PT(pid).dob))}</strong> — and double-click the row (or select it, then <strong>Open Chart</strong>).${extra || ''}`
-      + hint('There are <strong>several Romanoff charts</strong> on the board: Natasha, and Anastasia at three ages. Always match two identifiers (name + MRN or date of birth) before you chart.'),
+      + hint('There is <strong>more than one Romanoff</strong> on the board (Natasha, and Anastasia). Always match two identifiers (name + MRN or date of birth) before you chart.'),
     show: [{ sel: ROW(pid) }, { sel: HOME }],
     done: st => !!(st.opened || {})[tid ? `${sid}:${pid}` : sid]
   });
@@ -190,7 +190,7 @@
     },
     peds: {
       pid: PEDS[0], pids: PEDS,
-      scene: '<strong>Pediatrics — Anastasia Romanoff through the years.</strong> Natasha\'s adopted daughter has <strong>three charts</strong>, one for each scenario, and she is older in each one. Do as many scenarios as time allows (<strong>up to 3</strong>). Scenario 1 is required; 2 and 3 are next if you have time.',
+      scene: '<strong>Pediatrics — Anastasia Romanoff through the years.</strong> Natasha\'s adopted daughter has a chart for each scenario, and she is older in each one. Start with <strong>Scenario 1</strong> (required). If you have time, tap <strong>Continue</strong> and the next scenario’s chart appears on the status board (<strong>up to 3</strong>).',
       keys: {}, tasks: []
     }
   };
@@ -228,6 +228,10 @@
         show: worklistSteps(pid, 'form:flacc'),
         done: formDone(pid, 'flacc') });
   });
+  // Peds charts are revealed one at a time: scenario 1 is always on the status board; the student taps
+  // "Continue to Scenario 2 / 3" to add the next one. pedsShown = how many Peds charts this student can see.
+  const pedsShown = st => Math.min(PEDS.length, Math.max(1, st.pedsShown || 1));
+  const pedsVisible = (st, pid) => { const i = PEDS.indexOf(pid); return i < 0 || i < pedsShown(st); };
   const ALL_TASKS = Object.keys(CONTENT).flatMap(sid => CONTENT[sid].tasks.map(t => Object.assign({ sid }, t)));
   // Required tasks count toward progress and completion; optional ones (Peds scenarios 2 and 3) are recorded when done.
   const REQ_TASKS = ALL_TASKS.filter(t => !t.optional);
@@ -247,7 +251,7 @@
   function save(st) { try { localStorage.setItem(key(), JSON.stringify(st)); } catch (e) { /* storage blocked */ } }
   function reportLMS(st, done) {
     if (!(window.LMS && LMS.available)) return;
-    const state = { group: st.group, idx: st.idx, arrived: st.arrived, left: st.left, opened: st.opened, doneAt: st.doneAt, started: st.started };
+    const state = { group: st.group, idx: st.idx, arrived: st.arrived, left: st.left, opened: st.opened, doneAt: st.doneAt, started: st.started, pedsShown: st.pedsShown };
     const sig = done + JSON.stringify(state);
     if (sig === lmsSent) return;
     lmsSent = sig;
@@ -267,14 +271,14 @@
     if (!cur) return [];
     let list = ALL_TASKS.filter(t => t.sid === cur.sid);
     if (cur.c.parts) { const ids = cur.c.parts[ivPart(st)].tasks; list = list.filter(t => ids.includes(t.id)); }
-    return list;
+    return list.filter(t => pedsVisible(st, t.pid));
   }
 
   function status(st) {
     let changed = false;
     // A station's "open the chart" task counts when the student opens the right chart while at that station.
     const cur = here(st);
-    if (cur && App.current && (cur.c.pids || [cur.c.pid]).includes(App.current.id)) {
+    if (cur && App.current && (cur.c.pids || [cur.c.pid]).includes(App.current.id) && pedsVisible(st, App.current.id)) {
       const k = cur.c.pids ? `${cur.sid}:${App.current.id}` : cur.sid;
       if (!st.opened[k]) { st.opened[k] = Date.now(); changed = true; }
     }
@@ -354,13 +358,18 @@
       partHtml = `<div class="sg-part"><strong>${esc(part.label)}</strong> · 📍 ${esc(part.room)} · ${esc(part.faculty || r.s.faculty)}</div>`
         + (pi === 1 ? `<div class="sg-moved">✔ Part 1 (IV fluids and IVPB) charted. <strong>Walk to ${esc(part.room)}</strong> for the IV start.</div>` : '');
     }
+    if (c.pids) shown = shown.filter(t => pedsVisible(st, t.pid));
     const allDone = tasks.filter(t => !t.optional).every(t => st.doneAt[t.id]);
-    const moreOpt = allDone && tasks.some(t => t.optional && !st.doneAt[t.id]);
+    // Peds: once the newest scenario is charted, offer the next one.
+    const nShown = pedsShown(st), lastPid = PEDS[nShown - 1];
+    const nextScen = c.pids && nShown < PEDS.length && shown.filter(t => t.pid === lastPid).every(t => st.doneAt[t.id]) ? PEDS_SCEN[nShown] : null;
+    const moreOpt = allDone && !nextScen && shown.some(t => t.optional && !st.doneAt[t.id]);
     const nextLabel = nextR ? `Go to next station: ${esc(nextR.s.name)}` : 'Finish skills day';
     return `${routeStrip(st)}${stationHead(r, st)}
       <div class="sg-scene">${c.scene}</div>${partHtml}
       ${taskList(st, shown)}
-      ${allDone ? `<div class="sg-alldone">✔ All required ${esc(r.s.name)} charting is done.${moreOpt ? ' Keep going with the next scenario if you have time.' : ''}</div>` : ''}
+      ${allDone ? `<div class="sg-alldone">✔ All required ${esc(r.s.name)} charting is done.${nextScen ? ' If you have time, continue to the next scenario.' : moreOpt ? ' Finish this scenario if you have time.' : ''}</div>` : ''}
+      ${nextScen ? `<button type="button" class="btn btn-primary btn-block" data-tut="peds-next">Continue to Scenario ${nShown + 1}: Anastasia at ${esc(nextScen.age)} →</button>` : ''}
       <button type="button" class="btn ${allDone ? 'btn-primary' : ''} btn-block sg-nextbtn" data-tut="leave">${nextLabel} →</button>`;
   }
 
@@ -393,6 +402,11 @@
   function bind(el, st) {
     const on = (sel, fn) => el.querySelectorAll(sel).forEach(b => b.addEventListener('click', fn));
     on('[data-tut="pump"]', openPump);
+    on('[data-tut="peds-next"]', () => {
+      st.pedsShown = pedsShown(st) + 1; save(st);
+      UI.toast(`Scenario ${st.pedsShown}: Anastasia at ${PEDS_SCEN[st.pedsShown - 1].age} is now on the status board.`);
+      location.hash = '#/census'; App.render();
+    });
     on('[data-tut="collapse"]', () => { st.collapsed = true; save(st); render(); });
     on('[data-tut="expand"]', () => { st.collapsed = false; save(st); render(); });
     on('[data-tut="summary"]', () => summary());
@@ -530,6 +544,8 @@
       render();
     },
     worklistFilter,
+    // Status board: hide Peds scenario 2 and 3 charts until the student continues to them.
+    censusFilter: p => !Store.session() || pedsVisible(load(), p.id),
     tasks: ALL_TASKS
   };
 })();

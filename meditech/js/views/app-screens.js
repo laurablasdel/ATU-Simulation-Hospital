@@ -167,7 +167,8 @@
     render() {
       const exp = Screens.experience();
       const s = Store.session();
-      const pts = Model.allPatients().filter(Screens.canSee);
+      // A guide (e.g. the Level 2 Skills Day) may hide charts until the student reaches them.
+      const pts = Model.allPatients().filter(Screens.canSee).filter(p => !(window.Tutorial && Tutorial.censusFilter) || Tutorial.censusFilter(p));
       const instructor = Store.instructorUnlocked();
       const levels = [0, 1, 2, 3];
       if (levelTab == null) levelTab = pts.length ? Math.min(...pts.map(p => p.level ?? 3)) : 1;
