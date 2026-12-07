@@ -98,15 +98,15 @@
     if ((med.barcodePackages || []).some(x => x.code === code)) return true;
     const k = packageSource(code);
     const rules = k && (Array.isArray(k.match) ? k.match : [k.match]);
-    return !!(k && rules.some(r => { try { return new RegExp(r, 'i').test(med.name || ''); } catch { return false; } }) &&
-      !(k.excludeMatch || []).some(r => { try { return new RegExp(r, 'i').test(med.name || ''); } catch { return false; } }));
+    return !!(k && rules.some(r => { try { return new RegExp(r, 'i').test(med.name || ''); } catch (_e) { return false; } }) &&
+      !(k.excludeMatch || []).some(r => { try { return new RegExp(r, 'i').test(med.name || ''); } catch (_e) { return false; } }));
   };
   // The ATU package code for an order (null if none). A drug with two products (e.g., acetaminophen
   // MED-0060 and MED-ACET325) uses the package ATU listed for that patient.
   const pkgFor = (med, pid) => {
     const assigned = (med && med.barcodePackages || []).find(x => !pid || !x.patients || x.patients.includes(pid));
     if (assigned) return assigned.code;
-    const privatePackages = facultyCatalog()?.packages || {};
+    const privatePackages = (facultyCatalog() || {}).packages || {};
     const sources = Object.assign({}, ATU().packages, privatePackages);
     const all = Object.keys(sources).filter(c => pkgMatches(c, med));
     return all.find(c => pid && (sources[c].patients || []).includes(pid)) || all[0] || null;

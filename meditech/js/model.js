@@ -157,7 +157,7 @@
 
   // Corrections keep the chart record ID, so administration history stays attached.
   M.correction = (doc, ref) => (doc.orders || []).filter(e => e.status === 'active' && e.data.kind === 'correction' && e.data.ref === ref).slice(-1)[0];
-  M.revision = (doc, ref) => (doc.orders || []).filter(e => e.status === 'active' && ['correction','chart-correction'].includes(e.data.kind) && e.data.ref === ref).slice(-1)[0] || window.PacketUpdates?.revisions[ref];
+  M.revision = (doc, ref) => (doc.orders || []).filter(e => e.status === 'active' && ['correction','chart-correction'].includes(e.data.kind) && e.data.ref === ref).slice(-1)[0] || (window.PacketUpdates ? window.PacketUpdates.revisions[ref] : undefined);
   M.corrected = function (pid, item, medication) {
     const change = M.correction(Store.doc(pid), item.id);
     if (!change) return item;
@@ -353,7 +353,7 @@
     }
     for (const row of packageRows.values()) row.meds = meds.filter(item => Scan.pkgMatches(row.code, item));
     // Which package (if any) each medication uses; medications without one get their own label below.
-    const pkgOf = new Map(meds.map(m => [m, [...packageRows.values()].find(row => row.meds.includes(m))?.code || null]));
+    const pkgOf = new Map(meds.map(m => [m, ([...packageRows.values()].find(row => row.meds.includes(m)) || {}).code || null]));
     return {
       meds: meds.map(m => ({ kind: 'med', m, text: M.barcodeFor(m), code: Scan.shortCode(M.barcodeFor(m)) })),
       units: units.map(x => ({ kind: 'unit', m: x.m, d: x.d, text: Scan.productCode(x.m, x.d), code: Scan.shortCode(Scan.productCode(x.m, x.d)) })),

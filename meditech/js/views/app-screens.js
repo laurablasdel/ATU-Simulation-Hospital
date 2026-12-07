@@ -171,8 +171,8 @@
       const pts = Model.allPatients().filter(Screens.canSee).filter(p => !(window.Tutorial && Tutorial.censusFilter) || Tutorial.censusFilter(p));
       const instructor = Store.instructorUnlocked();
       const levels = [0, 1, 2, 3];
-      if (levelTab == null) levelTab = pts.length ? Math.min(...pts.map(p => p.level ?? 3)) : 1;
-      const shown = pts.filter(p => (p.level ?? 3) === levelTab);
+      if (levelTab == null) levelTab = pts.length ? Math.min(...pts.map(p => (p.level != null ? p.level : 3))) : 1;
+      const shown = pts.filter(p => ((p.level != null ? p.level : 3)) === levelTab);
       const now = Date.now();
       const rows = shown.map(base => {
         const p = Model.get(base.id);
@@ -313,7 +313,7 @@
     const open = openGroups();
     return order.map(g => {
       const key = `${p.id}|${g}`, list = by[g], n = list.filter(e => rel[e.id]).length;
-      return `<details class="ev-group" data-shift="${esc(/^Shift\s+(\d+)/i.exec(g)?.[1]||'')}" data-evgroup="${esc(key)}" ${open.includes(key) ? 'open' : ''}>
+      return `<details class="ev-group" data-shift="${esc((/^Shift\s+(\d+)/i.exec(g)||[])[1]||'')}" data-evgroup="${esc(key)}" ${open.includes(key) ? 'open' : ''}>
           <summary><strong>${esc(g)}</strong> <span class="ev-progress ${n === list.length ? 'ev-all' : ''}">${n} of ${list.length} released</span></summary>
           ${list.map(ev => eventHtml(p, base, rel, ev)).join('')}</details>`;
     }).join('');
@@ -322,13 +322,13 @@
   Screens.instructor = {
     select: pickPatient,
     render() {
-      const all = Model.allPatients().filter(Screens.canSee).sort((a,b)=>(a.level ?? 3)-(b.level ?? 3) || a.name.last.localeCompare(b.name.last));
+      const all = Model.allPatients().filter(Screens.canSee).sort((a,b)=>((a.level != null ? a.level : 3)-(b.level != null ? b.level : 3)) || a.name.last.localeCompare(b.name.last));
       const picked = pickedPatient();
       const sel = (all.find(p => p.id === picked) || {}).id || '';
       if (picked && !sel) pickPatient('');
       const pts = all.filter(p => p.id === sel);
       const released = p => { const r = Store.released(p.id); return (p.events || []).filter(e => r[e.id]).length; };
-      const picker = sel ? '<button class="btn faculty-back" data-select-patient="">← Patient dashboard</button>' : `<p class="muted">Select a patient to manage that chart’s releases, corrections, and labels.</p><div class="faculty-patients">${all.map(p => `<button class="faculty-patient" data-select-patient="${esc(p.id)}"><span class="faculty-level">Level ${esc(p.level ?? 3)} · ${esc((p.experiences || []).map(Screens.experienceLabel).join(', '))}</span><strong>${esc(p.name.first)} ${esc(p.name.last)}</strong><span>${esc(p.admitDx)}</span><span class="faculty-progress">${released(p)} / ${(p.events || []).length} items released →</span></button>`).join('')}</div>`;
+      const picker = sel ? '<button class="btn faculty-back" data-select-patient="">← Patient dashboard</button>' : `<p class="muted">Select a patient to manage that chart’s releases, corrections, and labels.</p><div class="faculty-patients">${all.map(p => `<button class="faculty-patient" data-select-patient="${esc(p.id)}"><span class="faculty-level">Level ${esc((p.level != null ? p.level : 3))} · ${esc((p.experiences || []).map(Screens.experienceLabel).join(', '))}</span><strong>${esc(p.name.first)} ${esc(p.name.last)}</strong><span>${esc(p.admitDx)}</span><span class="faculty-progress">${released(p)} / ${(p.events || []).length} items released →</span></button>`).join('')}</div>`;
       const cards = pts.map(base => {
         const p = Model.get(base.id);
         const doc = Store.doc(p.id);
@@ -336,7 +336,7 @@
         const count = Store.SECTIONS.reduce((n, s) => n + doc[s].length, 0);
         const custom = Store.customPatients().some(c => c.id === p.id);
         return `<section class="panel">
-          <header class="panel-head"><h2>Level ${esc(p.level ?? 3)} · ${esc(p.name.last)}, ${esc(p.name.first)} <span class="muted">— ${esc(p.admitDx)} · ${esc((p.experiences || []).map(Screens.experienceLabel).join(', ') || 'No experience assigned')}</span></h2>
+          <header class="panel-head"><h2>Level ${esc((p.level != null ? p.level : 3))} · ${esc(p.name.last)}, ${esc(p.name.first)} <span class="muted">— ${esc(p.admitDx)} · ${esc((p.experiences || []).map(Screens.experienceLabel).join(', ') || 'No experience assigned')}</span></h2>
             <div class="panel-actions">
               <a class="btn btn-sm" href="#/patient/${esc(p.id)}/summary">Open Chart</a>
               <a class="btn btn-sm" href="#/patient/${esc(p.id)}/orders">Edit Orders / Medications</a>

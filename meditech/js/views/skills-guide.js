@@ -544,7 +544,7 @@
   /* ---------- Grading report (printable) — recording only, no scoring ---------- */
   function evidence() {
     const fields = (data, labels) => Object.entries(labels).map(([k, label]) =>
-      '<div><strong>' + esc(label) + ':</strong> ' + esc(String(data[k] ?? '').trim() ? String(data[k]) : 'No entry') + '</div>').join('');
+      '<div><strong>' + esc(label) + ':</strong> ' + esc(String(data[k] != null ? data[k] : '').trim() ? String(data[k]) : 'No entry') + '</div>').join('');
     const section = (title, entries, bodyFn) => '<h4>' + esc(title) + '</h4>' + (entries.length ? entries.map(e =>
       '<article class="sg-ev"><strong>Chart time ' + esc(U.fmtDT(e.time)) + ' · charted ' + esc(fmtTS(e.recorded)) + '</strong>' + bodyFn(e.data) + '</article>').join('') : '<p>No saved entry for this student on this device.</p>');
     const form = (pid, id, title) => section(title, own(pid, 'assess').filter(e => e.data.formId === id), d => Views.assess.detail(PT(pid), window.ASSESSMENT_FORMS[id], d));
