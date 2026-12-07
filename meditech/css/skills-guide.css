@@ -42,3 +42,52 @@
   .sg-group { padding: 14px 4px; }
 }
 .sg-pump { margin: 8px 0 4px; background: #0b6e69; color: #fff; border-color: #0b6e69; font-weight: 700; }
+
+/* ---------- 2026-12-07: shorter steps, folding findings, one layout for phones, iPads, and computers ---------- */
+.sg-find, .sg-hint { margin: 6px 0; border: 1px solid #d8dee6; border-radius: 6px; background: #fff; }
+.sg-find summary, .sg-hint summary { cursor: pointer; padding: 8px 10px; font-weight: 700; list-style-position: inside; }
+.sg-find summary { color: #1b3a5c; }
+.sg-find summary span { font-weight: 400; color: #5a6b7c; }
+.sg-find ul { margin: 0; padding: 0 10px 8px 28px; line-height: 1.45; }
+.sg-find li { margin: 2px 0; }
+.sg-hint > div { margin: 0 8px 8px; }
+.sg-tip { margin: 8px 0; padding: 6px 8px; background: #fffbea; border: 1px dashed #d8b84a; border-radius: 4px; font-size: 13px; }
+.sg-closed { margin: 6px 10px 0; padding: 6px 10px; background: #e7f5ec; border-radius: 4px; font-size: 13px; color: #1d5e2b; }
+.sg-back { margin: 0 10px 4px; }
+.tut-t > span:last-child { flex: 1; }
+
+/* Computers: the guide stays on the right; forms open beside it instead of under it. */
+body.tut-open .modal-backdrop { right: 330px; }
+
+/* Phones and iPads: slim guide bar at the bottom; the full guide opens as a sheet on top of everything. */
+.sg-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 140; display: flex; align-items: center; gap: 10px;
+  min-height: 56px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border: none; border-top: 3px solid #2b6cb0;
+  background: #f5f9ff; box-shadow: 0 -4px 16px rgba(0,0,0,.15); font: inherit; font-size: 15px; text-align: left; cursor: pointer; color: #1b2733; }
+.sg-bar-k { flex: none; font-weight: 700; color: #1b3a5c; }
+.sg-bar-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-bar-b { flex: none; padding: 6px 12px; border-radius: 16px; background: #2b6cb0; color: #fff; font-weight: 700; font-size: 14px; }
+.sg-dim { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 145; background: rgba(13, 30, 48, .45); }
+.tut.sg-sheet { top: auto; left: 0; right: 0; bottom: 56px; z-index: 150; width: auto; max-width: 720px; margin: 0 auto; max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px);
+  border-left: none; border-top: 3px solid #2b6cb0; border-radius: 12px 12px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,.3);
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.sg-x { margin-left: 8px; border: 1px solid #9fb3c8; background: #fff; border-radius: 50%; width: 32px; height: 32px; font-size: 16px; cursor: pointer; }
+body.sg-small #app { padding-bottom: 64px; }
+body.sg-small .modal-backdrop { bottom: 56px; padding: 12px 8px; }
+body.sg-small #toasts { bottom: 70px; }
+body.sg-small .tut-pill { display: none; }
+@media (max-width: 600px) {
+  .sg-bar-k { display: none; }
+  .tut.sg-sheet { max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); border-radius: 10px 10px 0 0; }
+}
+
+/* Charting forms: lab box, and scoring options (PEWS, FLACC) as even rows with same-size dots. */
+.form-info { margin: 4px 0 10px; padding: 8px 10px; background: #f0f5fb; border: 1px solid #b9cde8; border-left: 4px solid #2b6cb0; border-radius: 4px; font-size: 14px; }
+.form-labs { border-collapse: collapse; margin-top: 6px; width: 100%; }
+.form-labs th, .form-labs td { text-align: left; padding: 4px 8px; border-top: 1px solid #d8e2ee; font-size: 14px; }
+.form-labs th { font-weight: 600; }
+.form-labs .lab-lo { color: #b3261e; font-weight: 700; }
+.check input[type=radio], .check input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 1px 0 0; }
+.checks.score { grid-column: 1 / -1; }
+.checks.score .check { display: flex; align-items: flex-start; margin: 0 0 4px; padding: 8px 10px; border: 1px solid #d8dee6; border-radius: 6px; background: #fff; line-height: 1.35; }
+.checks.score .check:has(input:checked) { border-color: #2b6cb0; background: #eef5ff; }
+.checks.score .pts { margin-left: auto; padding-left: 10px; white-space: nowrap; font-weight: 700; }

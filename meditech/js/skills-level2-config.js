@@ -17,7 +17,7 @@ Object.assign(window.EHR_CONFIG, {
   experiences: [{ id: 'skills-l2', label: 'Level 2 Skills Day' }],
 
   skillsStations: {
-    iv:    { name: 'IV', title: 'IVPB, then IV start', faculty: 'Harless & Keeling', room: 'Dean 205, then Dean 220 (Skills Lab)', minutes: 40 },
+    iv:    { name: 'IV', title: 'IV start, then LR and IVPB', faculty: 'Harless & Keeling', room: 'Dean 220 (Skills Lab)', minutes: 40 },
     surg:  { name: 'Surgical', title: 'Pre-operative checklist', faculty: 'Swatzel', room: 'Dean 212 (Debriefing Room)', minutes: 20 },
     foley: { name: 'Foley', title: 'Foley insertion (female)', faculty: 'Escobar', room: 'Dean 220 (Skills Lab)', minutes: 20 },
     ob:    { name: 'OB', title: 'BUBBLE-HE and QBL', faculty: 'Darnell', room: 'Dean 211 E (OB Sim Room)', minutes: 20 },

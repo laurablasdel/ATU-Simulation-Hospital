@@ -11,8 +11,8 @@
  * The guide (js/views/skills-guide.js) checks tasks against these ids:
  *   l2-cefazolin   cefazolin 2 g in 250 mL IVPB over 30 min   l2-lr   lactated Ringer's 250 mL at 125 mL/hr (IV station)
  *   Both practice bags at the station are 250 mL and unlabeled; the MAR practice labels identify them.
- * Natasha has a 20 gauge IV (left forearm) from admission: LR and the IVPB run on it at the IV station (Dean 205),
- * then students start the second, 18 gauge IV anesthesia ordered (Dean 220).
+ * Natasha has no IV yet. At the IV station (Dean 220) students start a 22 gauge IV, then hang the LR on it,
+ * then the cefazolin IVPB (piggyback into the LR line).
  * Scenario values students enter are in the guide text and in the Level 2 Skills Day answer key.
  */
 // Date of birth that makes the patient the given age today (the Peds scenarios are written for an exact age).
@@ -55,7 +55,7 @@ window.SIM_PATIENTS = [
       Household: 'Lives with her adopted daughter Anastasia; her mother helps with childcare',
       'Cultural considerations': 'Accepts blood products'
     },
-    hpi: '34-year-old G1 P0 at 39 weeks 0 days with an uncomplicated pregnancy. The baby is in frank breech presentation after an unsuccessful external cephalic version at 37 weeks. Admitted this morning for a scheduled primary low transverse cesarean birth under spinal anesthesia. NPO since midnight. A 20 gauge IV was placed in her left forearm on admission (saline lock); anesthesia requests a second, 18 gauge IV before surgery. Her mother is caring for her adopted daughter, Anastasia, at home.',
+    hpi: '34-year-old G1 P0 at 39 weeks 0 days with an uncomplicated pregnancy. The baby is in frank breech presentation after an unsuccessful external cephalic version at 37 weeks. Admitted this morning for a scheduled primary low transverse cesarean birth under spinal anesthesia. NPO since midnight. She needs a peripheral IV (22 gauge) before surgery for her fluids and pre-op antibiotic. Her mother is caring for her adopted daughter, Anastasia, at home.',
     pmh: ['No chronic medical conditions'],
     psh: ['Wisdom teeth extraction (age 19)'],
     familyHx: ['Hypertension — mother'],
@@ -71,7 +71,7 @@ window.SIM_PATIENTS = [
       { id: 'l2m-o2', cat: 'Code Status', text: 'Full Code', time: '05:30', by: 'Dr. Morgan Hayes' },
       { id: 'l2m-o3', cat: 'Diet', text: 'NPO', time: '05:30', by: 'Dr. Morgan Hayes' },
       { id: 'l2m-o4', cat: 'Nursing', text: 'Complete the pre-operative checklist before transfer to the OR.', time: '05:30', by: 'Dr. Morgan Hayes' },
-      { id: 'l2m-o5', cat: 'Nursing', text: 'Insert a second peripheral IV, 18 gauge, before surgery', time: '05:30', by: 'Dr. Priya Shah (Anesthesia)' },
+      { id: 'l2m-o5', cat: 'Nursing', text: 'Insert a peripheral IV, 22 gauge, before surgery', time: '05:30', by: 'Dr. Priya Shah (Anesthesia)' },
       { id: 'l2m-o6', cat: 'Nursing', text: 'Insert indwelling urinary catheter before surgery; to gravity drainage', time: '05:30', by: 'Dr. Morgan Hayes' },
       { id: 'l2m-o7', cat: 'Nursing', text: 'I & O every hour after surgery', time: '05:30', by: 'Dr. Morgan Hayes' },
       { id: 'l2m-o8', cat: 'Nursing', text: 'After birth: fundus and lochia checks every 15 minutes x 4, every 30 minutes x 2, then every hour x 2. Quantitative blood loss (QBL): weigh all pads and underpads. Notify provider for cumulative QBL of 1,000 mL or more, or a boggy fundus that does not firm with massage.', time: '05:30', by: 'Dr. Morgan Hayes' },
@@ -103,9 +103,9 @@ window.SIM_PATIENTS = [
     ],
     imaging: [],
     notes: [
-      { id: 'l2m-hp', type: 'History & Physical', author: 'Dr. Morgan Hayes', time: '05:40', md: true, text: '**Reason for admission:** Scheduled primary cesarean birth.\n\n**HPI:** 34-year-old G1 P0 at 39 weeks 0 days, uncomplicated pregnancy. Persistent frank breech after an unsuccessful external cephalic version at 37 weeks. Desires cesarean birth after counseling.\n\n**Allergies:** No known drug allergies (NKDA). **Blood type:** A+, antibody screen negative. **GBS:** negative.\n\n**Exam:** Vital signs stable. Fetal heart rate 140 bpm, reactive.\n\n**Plan:**\n1. Primary low transverse cesarean section under spinal anesthesia this morning.\n2. NPO. Lactated Ringer\'s 250 mL at 125 mL/hr via the 20 gauge IV placed on admission. Second peripheral IV, 18 gauge, before surgery.\n3. Cefazolin 2 g in 250 mL NS IVPB over 30 minutes, within 60 minutes before incision.\n4. Indwelling urinary catheter before surgery.' },
-      { id: 'l2m-rn', type: 'Nursing Admission Note', author: 'Admitting RN', time: '05:50', md: true, text: 'Admitted for scheduled cesarean birth. Peripheral IV placed: **20 gauge, left forearm**, 1 attempt, blood return present, flushed with 10 mL NS, saline locked. Transparent dressing, labeled. Site without redness or swelling. No known allergies. Type and screen sent.' },
-      { id: 'l2m-anes', type: 'Anesthesia Pre-Op Note', author: 'Dr. Priya Shah (Anesthesia)', time: '06:00', md: true, text: 'Airway assessed. Plan spinal anesthesia. NPO since midnight confirmed with patient. Has a 20 gauge IV in the left forearm from admission. Requests a second, 18 gauge peripheral IV before transfer to the OR. No known allergies.' }
+      { id: 'l2m-hp', type: 'History & Physical', author: 'Dr. Morgan Hayes', time: '05:40', md: true, text: '**Reason for admission:** Scheduled primary cesarean birth.\n\n**HPI:** 34-year-old G1 P0 at 39 weeks 0 days, uncomplicated pregnancy. Persistent frank breech after an unsuccessful external cephalic version at 37 weeks. Desires cesarean birth after counseling.\n\n**Allergies:** No known drug allergies (NKDA). **Blood type:** A+, antibody screen negative. **GBS:** negative.\n\n**Exam:** Vital signs stable. Fetal heart rate 140 bpm, reactive.\n\n**Plan:**\n1. Primary low transverse cesarean section under spinal anesthesia this morning.\n2. NPO. Peripheral IV, 22 gauge. Lactated Ringer\'s 250 mL at 125 mL/hr.\n3. Cefazolin 2 g in 250 mL NS IVPB over 30 minutes, within 60 minutes before incision.\n4. Indwelling urinary catheter before surgery.' },
+      { id: 'l2m-rn', type: 'Nursing Admission Note', author: 'Admitting RN', time: '05:50', md: true, text: 'Admitted for scheduled cesarean birth. No IV access yet; the peripheral IV (22 gauge) ordered by anesthesia will be started before surgery. No known allergies. Type and screen sent.' },
+      { id: 'l2m-anes', type: 'Anesthesia Pre-Op Note', author: 'Dr. Priya Shah (Anesthesia)', time: '06:00', md: true, text: 'Airway assessed. Plan spinal anesthesia. NPO since midnight confirmed with patient. No IV access yet. Requests a 22 gauge peripheral IV before transfer to the OR. No known allergies.' }
     ],
     documents: [
       { id: 'l2m-c-surg', title: 'Surgical Consent — Primary Low Transverse Cesarean Section', category: 'documents', md: '**Consent for Surgery**\n\nPatient: Natasha Romanoff · MRN L2-SKD-0412\n\nProcedure: Primary low transverse cesarean section.\n\nThe risks, benefits, and alternatives were explained, and my questions were answered.\n\nPatient signature: *Natasha Romanoff* · Witness: *Admitting RN* · Provider: *Dr. Morgan Hayes*' },

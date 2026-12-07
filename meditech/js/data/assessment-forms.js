@@ -236,10 +236,13 @@ window.ASSESSMENT_FORMS = {
         { id: 'list', label: 'Allergies and reactions', type: 'text' },
         { id: 'precautions', label: 'Precautions', type: 'checks', wide: true, options: ['Latex precautions — OR notified', 'Latex-free supplies at bedside', 'None needed'] }
       ] },
-      { id: 'labs', title: 'Labs', fields: [
-        { id: 'hgb', label: 'Hemoglobin (g/dL)', type: 'number', min: 0, max: 25 },
-        { id: 'plt', label: 'Platelets (×10³/µL)', type: 'number', min: 0, max: 1000 },
-        { id: 'type', label: 'Blood type and screen', type: 'text' }
+      { id: 'labs', title: 'Labs', info: '<strong>Pre-op labs on file</strong> (drawn on admission, 0550)<table class="form-labs"><tbody>'
+          + '<tr><th>Blood type (ABO/Rh)</th><td>A positive</td><td>Antibody screen negative</td></tr>'
+          + '<tr><th>Hemoglobin</th><td class="lab-lo">11.8 g/dL &nbsp;L</td><td>Normal 12.0–16.0</td></tr>'
+          + '<tr><th>Hematocrit</th><td class="lab-lo">35% &nbsp;L</td><td>Normal 36–46</td></tr>'
+          + '</tbody></table>', fields: [
+        { id: 'reviewed', label: 'Labs', type: 'checks', wide: true, options: ['Blood type and screen reviewed', 'Hemoglobin reviewed', 'Hematocrit reviewed'] },
+        { id: 'abn', label: 'Abnormal values and what you did about them', type: 'text' }
       ] },
       { id: 'prep', title: 'Patient Preparation', fields: [
         { id: 'items', label: 'Completed', type: 'checks', wide: true, options: ['Jewelry and piercings removed', 'Glasses / contacts removed', 'Dentures / partials removed (or none)', 'Nail polish removed', 'Hair pins removed', 'Hospital gown only', 'Voided or Foley in place', 'Pre-op skin prep (CHG) done', 'Valuables given to family'] },
@@ -270,12 +273,13 @@ window.ASSESSMENT_FORMS = {
       { id: 'pre', title: 'Before Insertion', fields: [
         { id: 'indication', label: 'Indication', type: 'select', options: ['Surgery — perioperative', 'Acute urinary retention', 'Accurate I&O in critical illness', 'Comfort at end of life', 'Other'] },
         { id: 'order', label: 'Provider order verified', type: 'radio', options: ['Yes', 'No'] },
-        { id: 'peri', label: 'Perineal care before insertion', type: 'radio', options: ['Yes', 'No'] }
+        { id: 'peri', label: 'Perineal care before insertion', type: 'radio', options: ['Yes', 'No'] },
+        { id: 'lastbm', label: 'Last bowel movement (date)', type: 'date' }
       ] },
       { id: 'ins', title: 'Insertion', fields: [
-        { id: 'type', label: 'Catheter type', type: 'select', options: ['2-way, latex-free (silicone)', '2-way, latex', '3-way (irrigation)', 'Coude tip'] },
-        { id: 'size', label: 'Size', type: 'select', options: ['12 Fr', '14 Fr', '16 Fr', '18 Fr', '20 Fr'] },
-        { id: 'balloon', label: 'Balloon inflated with (mL sterile water)', type: 'number', min: 0, max: 30 },
+        { id: 'type', label: 'Catheter type', type: 'select', options: ['Indwelling', 'Straight', 'Coude', 'Suprapubic', 'External'] },
+        { id: 'size', label: 'Size', type: 'select', options: ['12 Fr', '14 Fr', '16 Fr', '18 Fr', '20 Fr', 'N/A (external)'] },
+        { id: 'balloon', label: 'Balloon inflated with (mL sterile water)', hint: 'N/A for straight or external', type: 'number', min: 0, max: 30 },
         { id: 'sterile', label: 'Sterile technique maintained', type: 'radio', options: ['Yes', 'No — catheter replaced'] },
         { id: 'attempts', label: 'Number of attempts', type: 'number', min: 1, max: 5 },
         { id: 'by', label: 'Inserted by', type: 'text' }
@@ -373,29 +377,29 @@ window.ASSESSMENT_FORMS = {
     ]
   },
 
-  // Quantitative blood loss by weighing (gravimetric): 1 g = 1 mL. Skills Day: pads A–D from the station.
+  // Quantitative blood loss by weighing (gravimetric). The lab scale reads kg: 1 kg = 1,000 mL. Skills Day: pads A–D.
   qbl: {
     title: 'Quantitative Blood Loss (QBL)',
-    intro: 'Weigh each soiled pad. Soiled weight (g) − clean (dry) weight (g) = blood loss (mL); 1 gram = 1 mL. Add the pads for the cumulative QBL.',
+    intro: 'Weigh each pad on the lab scale (kg). Soiled weight (kg) − clean (dry) weight (kg) = blood loss in kg; 1 kg = 1,000 mL (1 g = 1 mL). Add the pads for the cumulative QBL in mL.',
     sections: [
       { id: 'pa', title: 'Pad A', fields: [
-        { id: 'wet', label: 'Soiled (wet) weight (g)', type: 'number', min: 0 },
-        { id: 'dry', label: 'Clean (dry) weight (g)', type: 'number', min: 0 },
+        { id: 'wet', label: 'Soiled (wet) weight (kg)', type: 'number', min: 0, step: 0.001 },
+        { id: 'dry', label: 'Clean (dry) weight (kg)', type: 'number', min: 0, step: 0.001 },
         { id: 'ml', label: 'Blood loss (mL)', type: 'number', min: 0 }
       ] },
       { id: 'pb', title: 'Pad B', fields: [
-        { id: 'wet', label: 'Soiled (wet) weight (g)', type: 'number', min: 0 },
-        { id: 'dry', label: 'Clean (dry) weight (g)', type: 'number', min: 0 },
+        { id: 'wet', label: 'Soiled (wet) weight (kg)', type: 'number', min: 0, step: 0.001 },
+        { id: 'dry', label: 'Clean (dry) weight (kg)', type: 'number', min: 0, step: 0.001 },
         { id: 'ml', label: 'Blood loss (mL)', type: 'number', min: 0 }
       ] },
       { id: 'pc', title: 'Pad C', fields: [
-        { id: 'wet', label: 'Soiled (wet) weight (g)', type: 'number', min: 0 },
-        { id: 'dry', label: 'Clean (dry) weight (g)', type: 'number', min: 0 },
+        { id: 'wet', label: 'Soiled (wet) weight (kg)', type: 'number', min: 0, step: 0.001 },
+        { id: 'dry', label: 'Clean (dry) weight (kg)', type: 'number', min: 0, step: 0.001 },
         { id: 'ml', label: 'Blood loss (mL)', type: 'number', min: 0 }
       ] },
       { id: 'pd', title: 'Pad D', fields: [
-        { id: 'wet', label: 'Soiled (wet) weight (g)', type: 'number', min: 0 },
-        { id: 'dry', label: 'Clean (dry) weight (g)', type: 'number', min: 0 },
+        { id: 'wet', label: 'Soiled (wet) weight (kg)', type: 'number', min: 0, step: 0.001 },
+        { id: 'dry', label: 'Clean (dry) weight (kg)', type: 'number', min: 0, step: 0.001 },
         { id: 'ml', label: 'Blood loss (mL)', type: 'number', min: 0 }
       ] },
       { id: 'tot', title: 'Totals', fields: [

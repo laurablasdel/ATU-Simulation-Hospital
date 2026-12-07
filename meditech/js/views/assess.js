@@ -19,7 +19,8 @@
       case 'checks': return `<fieldset class="field checks ${f.wide ? 'wide' : ''}">${f.label ? `<legend>${esc(f.label)}${f.hint ? ` <em class="fh">${esc(f.hint)}</em>` : ''}</legend>` : ''}${f.options.map(o => `<label class="check"><input type="checkbox" name="${name}" value="${esc(o)}"> ${esc(o)}</label>`).join('')}</fieldset>`;
       case 'radio': return `<fieldset class="field checks">${f.label ? `<legend>${esc(f.label)}</legend>` : ''}${f.options.map(o => `<label class="check"><input type="radio" name="${name}" value="${esc(o)}"> ${esc(o)}</label>`).join('')}</fieldset>`;
       case 'score': return `<fieldset class="field checks score">${f.label ? `<legend>${esc(f.label)}${f.hint ? ` <em class="fh">Term: ${esc(f.hint)}</em>` : ''}</legend>` : ''}${f.options.map(([o, s]) => `<label class="check"><input type="radio" name="${name}" value="${esc(o)}"> ${esc(o)} <span class="pts">(${s})</span></label>`).join('')}</fieldset>`;
-      case 'number': return `<label class="field">${label}<input type="number" name="${name}" ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null ? `max="${f.max}"` : ''}></label>`;
+      case 'date': return `<label class="field">${label}<input type="date" name="${name}"></label>`;
+      case 'number': return `<label class="field">${label}<input type="number" name="${name}" ${f.step ? `step="${f.step}" inputmode="decimal"` : ''} ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null ? `max="${f.max}"` : ''}></label>`;
       case 'textarea': return `<label class="field wide">${label}<textarea name="${name}" rows="2"></textarea></label>`;
       default: return `<label class="field">${label}<input name="${name}"></label>`;
     }
@@ -39,7 +40,7 @@
           </div>
           <label class="field wide exc" hidden><span>Exceptions (document what was NOT WDL)</span><textarea name="${sec.id}.exc" rows="2"></textarea></label>
         </fieldset>` : `
-        <fieldset class="form-sec ${sec.dl ? 'dl-sec' : ''}"><legend>${esc(sec.title)}</legend>${sec.note ? `<p class="muted small">${esc(sec.note)}</p>` : ''}
+        <fieldset class="form-sec ${sec.dl ? 'dl-sec' : ''}"><legend>${esc(sec.title)}</legend>${sec.note ? `<p class="muted small">${esc(sec.note)}</p>` : ''}${sec.info ? `<div class="form-info">${sec.info}</div>` : ''}
           ${sec.dl ? `<p class="wdl-def"><strong>Defined limits:</strong> ${esc(sec.dl)}</p>
             <div class="wdl-choice"><span>${esc(sec.dlQ || 'Within defined limits?')}</span>
               <label class="check"><input type="radio" name="${sec.id}.dl" value="Y"> Y</label>
