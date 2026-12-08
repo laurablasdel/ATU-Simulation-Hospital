@@ -393,7 +393,8 @@ window.ASSESSMENT_FORMS = {
       const kg = (window.EHR_CONFIG || {}).skillsCleanPadKg;
       if (kg == null || kg === '') return '<strong>Clean pad weight:</strong> posted at the station — use it for every pad.';
       const g = Math.round(kg * 1000 * 10) / 10;
-      return `<strong>Clean pad weight:</strong> ${kg} kg = ${g} g = ${g} mL — subtract it from each soiled pad.`;
+      const kgTxt = Number(kg.toFixed(2)) === kg ? kg.toFixed(2) : String(kg);
+      return `<strong>Clean pad weight:</strong> ${kgTxt} kg = ${g} g = ${g} mL — subtract it from each soiled pad.`;
     })(), fields: [] }].concat(['A', 'B', 'C', 'D'].map(p => ({ id: 'p' + p.toLowerCase(), title: 'Pad ' + p, fields: [
       { id: 'wet', label: 'Soiled (wet) weight (kg)', type: 'number', min: 0, step: 0.001 },
       { id: 'ml', label: 'Blood loss (mL)', type: 'number', min: 0 }] })))
