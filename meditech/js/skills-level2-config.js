@@ -20,8 +20,8 @@ Object.assign(window.EHR_CONFIG, {
     iv:    { name: 'IV', title: 'IV start, then LR and IVPB', faculty: 'Harless & Keeling', room: 'Dean 220 (Skills Lab)', minutes: 40 },
     surg:  { name: 'Surgical', title: 'Pre-operative checklist', faculty: 'Swatzel', room: 'Dean 212 (Debriefing Room)', minutes: 20 },
     foley: { name: 'Foley', title: 'Foley insertion (female)', faculty: 'Escobar', room: 'Dean 220 (Skills Lab)', minutes: 20 },
-    ob:    { name: 'OB', title: 'BUBBLE-HE and QBL', faculty: 'Darnell', room: 'Dean 211 E (OB Sim Room)', minutes: 20 },
-    peds:  { name: 'Peds', title: 'PEWS and FLACC — up to 3 scenarios', faculty: 'Henderson', room: 'Dean 211 C (Ped Sim Room)', minutes: 20 }
+    ob:    { name: 'OB', title: 'QBL — guess, then weigh', faculty: 'Darnell', room: 'Dean 211 E (OB Sim Room)', minutes: 20 },
+    peds:  { name: 'Peds', title: 'PEWS (and FLACC) — up to 3 scenarios', faculty: 'Henderson', room: 'Dean 211 C (Ped Sim Room)', minutes: 20 }
   },
   skillsRotation: {
     A: [['iv', '13:00'], ['surg', '13:40'], ['foley', '14:00'], ['ob', '14:20'], ['peds', '14:40']],
@@ -32,6 +32,14 @@ Object.assign(window.EHR_CONFIG, {
     F: [['foley', '13:00'], ['surg', '13:20'], ['peds', '13:40'], ['ob', '14:00'], ['iv', '14:20']]
   },
   skillsEnd: '15:00',
+  // Before the rotation: students chart Natasha's BUBBLE-HE in class. The station rotation stays locked until
+  // skillsUnlockTime on skillsUnlockDate (YYYY-MM-DD; '' = that time on any day), by this device's clock.
+  // Faculty can open it early with skillsPin. The PIN is in this file, so it keeps students out but is not security.
+  skillsUnlockDate: '2027-01-15',
+  skillsUnlockTime: '13:00',
+  skillsPin: '7531',
+  // QBL: weight of one clean (dry) pad, in kg, shown on the form in kg, g, and mL (1 g = 1 mL).
+  skillsCleanPadKg: null,          // null = not set yet: the form says the weight is posted at the station
   // Practice IV pump for the IV station (modular pump, Natasha's LR and cefazolin). Set to '' to hide the pump buttons.
   skillsPumpUrl: 'iv-pump/'
 });

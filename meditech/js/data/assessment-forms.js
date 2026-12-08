@@ -377,40 +377,32 @@ window.ASSESSMENT_FORMS = {
     ]
   },
 
-  // Quantitative blood loss by weighing (gravimetric). The lab scale reads kg: 1 kg = 1,000 mL. Skills Day: pads A–D.
+  // Quantitative blood loss, Skills Day: students guess each pad first (qbl-est, locked once signed),
+  // then weigh it (qbl). The lab scale reads kg: soiled kg − clean pad kg = blood loss; 1 kg = 1,000 mL.
+  'qbl-est': {
+    title: 'QBL — Estimate (before weighing)',
+    intro: 'Look at each soiled pad and estimate the blood on it, in mL. Do not weigh yet. When you Sign & Save, your estimate is locked; then the weighed QBL opens.',
+    sections: ['A', 'B', 'C', 'D'].map(p => ({ id: 'p' + p.toLowerCase(), title: 'Pad ' + p, fields: [
+      { id: 'est', label: 'Estimated blood loss (mL)', type: 'number', min: 0, max: 5000 }] }))
+      .concat([{ id: 'tot', title: 'Total', fields: [{ id: 'est', label: 'Estimated total, pads A–D (mL)', type: 'number', min: 0, max: 20000 }] }])
+  },
   qbl: {
-    title: 'Quantitative Blood Loss (QBL)',
-    intro: 'Weigh each pad on the lab scale (kg). Soiled weight (kg) − clean (dry) weight (kg) = blood loss in kg; 1 kg = 1,000 mL (1 g = 1 mL). Add the pads for the cumulative QBL in mL.',
-    sections: [
-      { id: 'pa', title: 'Pad A', fields: [
-        { id: 'wet', label: 'Soiled (wet) weight (kg)', type: 'number', min: 0, step: 0.001 },
-        { id: 'dry', label: 'Clean (dry) weight (kg)', type: 'number', min: 0, step: 0.001 },
-        { id: 'ml', label: 'Blood loss (mL)', type: 'number', min: 0 }
-      ] },
-      { id: 'pb', title: 'Pad B', fields: [
-        { id: 'wet', label: 'Soiled (wet) weight (kg)', type: 'number', min: 0, step: 0.001 },
-        { id: 'dry', label: 'Clean (dry) weight (kg)', type: 'number', min: 0, step: 0.001 },
-        { id: 'ml', label: 'Blood loss (mL)', type: 'number', min: 0 }
-      ] },
-      { id: 'pc', title: 'Pad C', fields: [
-        { id: 'wet', label: 'Soiled (wet) weight (kg)', type: 'number', min: 0, step: 0.001 },
-        { id: 'dry', label: 'Clean (dry) weight (kg)', type: 'number', min: 0, step: 0.001 },
-        { id: 'ml', label: 'Blood loss (mL)', type: 'number', min: 0 }
-      ] },
-      { id: 'pd', title: 'Pad D', fields: [
-        { id: 'wet', label: 'Soiled (wet) weight (kg)', type: 'number', min: 0, step: 0.001 },
-        { id: 'dry', label: 'Clean (dry) weight (kg)', type: 'number', min: 0, step: 0.001 },
-        { id: 'ml', label: 'Blood loss (mL)', type: 'number', min: 0 }
-      ] },
-      { id: 'tot', title: 'Totals', fields: [
+    title: 'Quantitative Blood Loss (QBL) — Weighed',
+    intro: 'Weigh each soiled pad on the lab scale (kg). Soiled weight − clean pad weight = blood loss in kg; 1 kg = 1,000 mL (1 g = 1 mL). Add the pads for the cumulative QBL in mL.',
+    sections: [{ id: 'clean', title: 'Clean (dry) pad', info: (() => {
+      const kg = (window.EHR_CONFIG || {}).skillsCleanPadKg;
+      if (kg == null || kg === '') return '<strong>Clean pad weight:</strong> posted at the station — use it for every pad.';
+      const g = Math.round(kg * 1000 * 10) / 10;
+      return `<strong>Clean pad weight:</strong> ${kg} kg = ${g} g = ${g} mL — subtract it from each soiled pad.`;
+    })(), fields: [] }].concat(['A', 'B', 'C', 'D'].map(p => ({ id: 'p' + p.toLowerCase(), title: 'Pad ' + p, fields: [
+      { id: 'wet', label: 'Soiled (wet) weight (kg)', type: 'number', min: 0, step: 0.001 },
+      { id: 'ml', label: 'Blood loss (mL)', type: 'number', min: 0 }] })))
+      .concat([{ id: 'tot', title: 'Totals', fields: [
         { id: 'cumulative', label: 'Cumulative QBL — pads A–D (mL)', type: 'number', min: 0 },
         { id: 'action', label: 'Action', type: 'select', options: ['Within expected range — continue monitoring', 'Notified charge nurse', 'Notified provider'] },
-        { id: 'comment', label: 'Comment', type: 'textarea' }
-      ] }
-    ]
+        { id: 'comment', label: 'Comment', type: 'textarea' }] }])
   },
 
-  // Pediatric Early Warning Score (Brighton PEWS categories). Faculty: align wording and action levels with ATU policy.
   pews: {
     title: 'Pediatric Early Warning Score (PEWS)',
     scored: 'pews',
@@ -420,6 +412,11 @@ window.ASSESSMENT_FORMS = {
         { id: 'cv', label: 'Cardiovascular', type: 'score', options: [['Pink, or capillary refill 1–2 seconds', 0], ['Pale, or capillary refill 3 seconds', 1], ['Gray, or capillary refill 4 seconds, or heart rate 20 above normal', 2], ['Gray and mottled, or capillary refill 5 seconds or more, or heart rate 30 above normal, or bradycardia', 3]] },
         { id: 'resp', label: 'Respiratory', type: 'score', options: [['Within normal parameters, no retractions', 0], ['More than 10 above normal, using accessory muscles, or 30% or more FiO₂, or 3 L/min or more', 1], ['More than 20 above normal with retractions, or 40% or more FiO₂, or 6 L/min or more', 2], ['5 below normal with sternal retractions, tugging, or grunting, or 50% or more FiO₂, or 8 L/min or more', 3]] },
         { id: 'extra', label: 'Nebulizers every 15 minutes or persistent vomiting after surgery', type: 'score', options: [['No', 0], ['Yes', 2]] }
+      ] },
+      { id: 'add', title: 'Add 1 point for each', note: 'Added to the PEWS total (used in many modified PEWS tools; match your agency’s version).', fields: [
+        { id: 'parent', label: 'Parent / family concern', type: 'score', options: [['No', 0], ['Yes', 1]] },
+        { id: 'chemo', label: 'Receiving chemotherapy', type: 'score', options: [['No', 0], ['Yes', 1]] },
+        { id: 'vent', label: 'Ventilated, or high-flow airway / respiratory support', type: 'score', options: [['No', 0], ['Yes', 1]] }
       ] },
       { id: 'n', title: 'Notes', fields: [
         { id: 'action', label: 'Action taken', type: 'textarea' }

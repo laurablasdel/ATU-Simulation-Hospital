@@ -91,3 +91,13 @@ body.sg-small .tut-pill { display: none; }
 .checks.score .check { display: flex; align-items: flex-start; margin: 0 0 4px; padding: 8px 10px; border: 1px solid #d8dee6; border-radius: 6px; background: #fff; line-height: 1.35; }
 .checks.score .check:has(input:checked) { border-color: #2b6cb0; background: #eef5ff; }
 .checks.score .pts { margin-left: auto; padding-left: 10px; white-space: nowrap; font-weight: 700; }
+
+/* 2026-12-08: in-class BUBBLE-HE, then the station rotation stays locked until 1:00 PM (or faculty PIN). */
+.sg-lock { margin: 10px; padding: 10px 12px; border: 2px dashed #9fb3c8; border-radius: 8px; background: #f7f9fb; }
+.sg-lock-h { font-weight: 700; font-size: 15px; color: #1b3a5c; }
+.sg-lock p { margin: 6px 0; font-size: 13px; color: #34495e; }
+.sg-pin { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.sg-pin label { display: flex; flex-direction: column; font-size: 12px; font-weight: 700; color: #34495e; }
+.sg-pin input { width: 120px; padding: 8px; font-size: 16px; letter-spacing: .2em; border: 1px solid #9fb3c8; border-radius: 4px; }
+.sg-note { margin: 6px 10px; font-size: 13px; color: #7a5a00; }
+.sg .sg-go-h { margin-top: 10px; }

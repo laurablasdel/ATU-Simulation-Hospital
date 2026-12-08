@@ -272,6 +272,7 @@ const APP_SRC = (document.currentScript && document.currentScript.src) || locati
   // Browsers (iPad/iPhone Safari especially) only allow sound after a tap, start
   // it paused, and pause it again when the app goes to the background.
   function audioUnlock() {
+    if (CFG.silent) return; // Skills Day: a room full of iPads, so no pump sounds
     try {
       if (!actx) {
         // iPadOS 17+: play pump tones even when the iPad is set to silent.
@@ -294,7 +295,7 @@ const APP_SRC = (document.currentScript && document.currentScript.src) || locati
   // Pump tones are near-pure sine beeps. Pitches and lengths were measured
   // from a recording of the real pump; the sound itself is synthesized here.
   function tone(freq, dur, when = 0, gain = 0.08, third = 0) {
-    if (!actx) return;
+    if (!actx || CFG.silent) return;
     const t = actx.currentTime + when;
     const g = actx.createGain();
     g.gain.setValueAtTime(0, t);
@@ -313,7 +314,7 @@ const APP_SRC = (document.currentScript && document.currentScript.src) || locati
   // Haptics: a short buzz on devices with a vibration motor (Android).
   // Devices without one (iPads, laptops) skip it silently.
   function buzz(pattern, delayMs = 0) {
-    if (!("vibrate" in navigator)) return;
+    if (CFG.silent || !("vibrate" in navigator)) return;
     const go = () => { try { navigator.vibrate(pattern); } catch (e) { /* not supported */ } };
     delayMs > 0 ? setTimeout(go, delayMs) : go();
   }

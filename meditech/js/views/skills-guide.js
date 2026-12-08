@@ -160,14 +160,14 @@
           done: () => own(MOM, 'io').some(e => e.data.kind === 'out' && /Foley/i.test(e.data.cat || '')) }
       ]
     },
-    ob: {
+    // Before the rotation (in class): BUBBLE-HE only. The station rotation unlocks at 1:00 PM on skills day (or faculty PIN).
+    pre: {
       pid: MOM,
-      scene: '<strong>Recovery — 1 hour after birth.</strong> Natasha had her cesarean an hour ago; her baby girl is healthy and skin-to-skin. Do her <strong>BUBBLE-HE</strong>, then weigh pads <strong>A–D</strong> for her QBL.',
-      keys: { 'ob-bubble': ['form:bubble-he'], 'ob-qbl': ['form:qbl'] },
+      scene: '<strong>In class, before the rotation.</strong> Natasha had her cesarean birth an hour ago; her baby girl is healthy and skin-to-skin. Chart her postpartum assessment (<strong>BUBBLE-HE</strong>).',
+      keys: { 'pre-bubble': ['form:bubble-he'] },
       tasks: [
-        openTask('ob', MOM),
-        { id: 'ob-bubble', pid: MOM, title: 'Chart the BUBBLE-HE assessment',
-          how: 'Assess her on the manikin. ' + wl('Postpartum Assessment (BUBBLE-HE)') + ' Chart every letter.' + signSave
+        { id: 'pre-bubble', pid: MOM, title: 'Chart the BUBBLE-HE assessment',
+          how: 'Open <strong>Romanoff, Natasha</strong> (MRN <strong>' + esc(PT(MOM).mrn) + '</strong>) on the Status Board. ' + wl('Postpartum Assessment (BUBBLE-HE)') + ' Chart every letter.' + signSave
             + vals(['<strong>B</strong>reasts: soft; nipples intact, everted; not tender; breastfed once',
                     '<strong>U</strong>terus: firm, <strong>at the umbilicus</strong>, midline; no massage',
                     '<strong>B</strong>ladder: Foley draining clear yellow urine',
@@ -178,17 +178,30 @@
                     '<strong>E</strong>motional: tearful and happy; mother at bedside'], 'Findings (if the manikin can’t show it)')
             + hint('After a cesarean, the first <strong>E</strong> is the incision — use <strong>REEDA</strong>. Fundal height is in fingerbreadths (cm) above or below the umbilicus.'),
           show: worklistSteps(MOM, 'form:bubble-he'),
-          done: formDone(MOM, 'bubble-he') },
-        { id: 'ob-qbl', pid: MOM, title: 'Weigh pads A–D and chart the QBL',
-          how: 'Weigh each soiled pad and get its clean (dry) weight. ' + wl('Quantitative Blood Loss (QBL)') + ' Enter each pad, the total, and your action.' + signSave
-            + hint('The scale reads <strong>kg</strong>. Soiled − dry = blood loss in kg; <strong>1 kg = 1,000 mL</strong> (move the decimal 3 places: 0.250 kg = 250 mL). Add A–D. Check the order: at what total do you call the provider?'),
+          done: formDone(MOM, 'bubble-he') }
+      ]
+    },
+    ob: {
+      pid: MOM,
+      scene: '<strong>Recovery — 1 hour after birth.</strong> The OR team saved Natasha’s soiled pads, labeled <strong>A–D</strong>. First <strong>guess</strong> the blood on each pad and lock in your guess; then <strong>weigh</strong> the pads as a group.',
+      keys: { 'ob-est': ['form:qbl-est'], 'ob-qbl': ['form:qbl'] },
+      tasks: [
+        openTask('ob', MOM),
+        { id: 'ob-est', pid: MOM, once: true, title: 'Guess the blood on pads A–D (locks in)',
+          how: 'Look at each pad — <strong>do not weigh yet</strong>. ' + wl('QBL — Estimate (before weighing)') + ' Enter your guess for each pad and the total, in mL.' + signSave + ' Your guess is then locked.'
+            + hint('Think about how big and how soaked each stain is. There is no penalty for a wrong guess — the point is to see how far a visual estimate is from the real amount.'),
+          show: worklistSteps(MOM, 'form:qbl-est'),
+          done: formDone(MOM, 'qbl-est') },
+        { id: 'ob-qbl', pid: MOM, after: 'ob-est', title: 'Weigh pads A–D and chart the QBL',
+          how: 'Weigh each soiled pad on the lab scale (<strong>kg</strong>). ' + wl('Quantitative Blood Loss (QBL) — Weighed') + ' The clean pad weight is on the form. Enter each soiled weight and blood loss, the total, and your action.' + signSave
+            + hint('Soiled kg − clean pad kg = blood loss in kg; <strong>1 kg = 1,000 mL</strong> (move the decimal 3 places: 0.250 kg = 250 mL). Add A–D. Check the order: at what total do you call the provider?'),
           show: worklistSteps(MOM, 'form:qbl'),
           done: formDone(MOM, 'qbl') }
       ]
     },
     peds: {
       pid: PEDS[0], pids: PEDS,
-      scene: '<strong>Pediatrics — Anastasia through the years.</strong> One scenario at a time. Scenario 1 is required; if you have time, close it and move on to Scenario 2, then 3.',
+      scene: '<strong>Pediatrics — Anastasia through the years.</strong> One scenario at a time: PEWS on each, and FLACC on the 7-week-old. Scenario 1 is required; if you have time, close it and move on to Scenario 2, then 3.',
       keys: {}, tasks: []
     }
   };
@@ -208,15 +221,17 @@
     const pid = PEDS[i], n = i + 1, opt = i > 0;
     const tag = `Scenario ${n}`;
     CONTENT.peds.keys[`peds${n}-pews`] = ['form:pews'];
-    CONTENT.peds.keys[`peds${n}-flacc`] = ['form:flacc'];
+    if (i === 0) CONTENT.peds.keys[`peds${n}-flacc`] = ['form:flacc'];
     CONTENT.peds.tasks.push(
       Object.assign(openTask('peds', pid, ` She is <strong>${sc.age}</strong> old: ${sc.dx}.`, `peds${n}-open`), { title: `${tag}: open her chart (${sc.age})`, optional: opt, scen: n }),
       { id: `peds${n}-pews`, pid, optional: opt, scen: n, title: `${tag}: score and chart PEWS`,
         how: wl('Pediatric Early Warning Score (PEWS)') + ' Pick the description that fits each category, and chart your <strong>Action taken</strong>.' + signSave
           + vals(sc.pews)
-          + hint('Compare HR and RR with the normal ranges for <strong>her age</strong> (H&amp;P under <strong>Provider Notes</strong>). Then check the PEWS order for when to notify the provider.'),
+          + hint('Compare HR and RR with the normal ranges for <strong>her age</strong> (H&amp;P under <strong>Provider Notes</strong>). Then add 1 point each for parent concern, chemotherapy, or ventilation if they apply. Check the PEWS order for when to notify the provider.'),
         show: worklistSteps(pid, 'form:pews'),
-        done: formDone(pid, 'pews') },
+        done: formDone(pid, 'pews') });
+    // FLACC: scenario 1 only (the 7-week-old).
+    if (i === 0) CONTENT.peds.tasks.push(
       { id: `peds${n}-flacc`, pid, optional: opt, scen: n, title: `${tag}: score and chart FLACC`,
         how: 'Observe her for 1–5 minutes. ' + wl('FLACC Pain Assessment') + ' Score each category and chart comfort measures.' + signSave
           + vals(sc.flacc)
@@ -228,6 +243,8 @@
   // is on the status board; "Close Scenario N → Scenario N+1" moves on (scenario 1 is required, 2 and 3 optional).
   const pedsShown = st => Math.min(PEDS.length, Math.max(1, st.pedsShown || 1));
   const pedsVisible = (st, pid) => { const i = PEDS.indexOf(pid); return i < 0 || finished(st) || i === pedsShown(st) - 1; };
+  const PRE = { name: 'Before rotation', title: 'BUBBLE-HE (in class)', room: 'Class', faculty: '' };
+  const stName = sid => (STATIONS[sid] || PRE).name;
   const ALL_TASKS = Object.keys(CONTENT).flatMap(sid => CONTENT[sid].tasks.map(t => Object.assign({ sid }, t)));
   // Required tasks count toward progress and completion; optional ones (Peds scenarios 2 and 3) are recorded when done.
   const REQ_TASKS = ALL_TASKS.filter(t => !t.optional);
@@ -247,13 +264,23 @@
   function save(st) { try { localStorage.setItem(key(), JSON.stringify(st)); } catch (e) { /* storage blocked */ } }
   function reportLMS(st, done) {
     if (!(window.LMS && LMS.available)) return;
-    const state = { group: st.group, idx: st.idx, arrived: st.arrived, left: st.left, opened: st.opened, doneAt: st.doneAt, started: st.started, pedsShown: st.pedsShown };
+    const state = { pinOK: st.pinOK, group: st.group, idx: st.idx, arrived: st.arrived, left: st.left, opened: st.opened, doneAt: st.doneAt, started: st.started, pedsShown: st.pedsShown };
     const sig = done + JSON.stringify(state);
     if (sig === lmsSent) return;
     lmsSent = sig;
     LMS.progress(done, REQ_TASKS.length, state);
   }
 
+  // Station rotation lock: opens at skillsUnlockTime on skillsUnlockDate (this device's clock), or with the faculty PIN.
+  function unlockAt() {
+    const [h, m] = String(C.skillsUnlockTime || '13:00').split(':').map(Number);
+    const d = C.skillsUnlockDate ? new Date(C.skillsUnlockDate + 'T00:00:00') : new Date();
+    d.setHours(h, m, 0, 0);
+    return d;
+  }
+  const unlocked = st => !!st.pinOK || !C.skillsPin && !C.skillsUnlockDate || Date.now() >= unlockAt().getTime();
+  const unlockLabel = () => { const d = unlockAt(); return `${fmtClock(String(C.skillsUnlockTime || '13:00'))}${C.skillsUnlockDate ? ' on ' + d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : ''}`; };
+  const preTasks = () => ALL_TASKS.filter(t => t.sid === 'pre');
   const route = st => (ROT[st.group] || []).map(([sid, start]) => ({ sid, start, end: addMin(start, STATIONS[sid].minutes), s: STATIONS[sid], c: CONTENT[sid] }));
   const finished = st => st.group && st.idx >= route(st).length;
   const current = st => (!st.group || finished(st)) ? null : route(st)[st.idx];
@@ -262,9 +289,10 @@
   // Which tasks are open now: the current station's (Peds: the current scenario's); after the last station, anything unfinished.
   function openTasks(st) {
     if (finished(st)) return REQ_TASKS.filter(t => !st.doneAt[t.id]);
-    const cur = here(st);
-    if (!cur) return [];
-    let list = ALL_TASKS.filter(t => t.sid === cur.sid);
+    const pre = preTasks().filter(t => !st.doneAt[t.id]);   // BUBBLE-HE stays open until it is charted
+    const cur = unlocked(st) && here(st);
+    if (!cur) return pre;
+    let list = pre.concat(ALL_TASKS.filter(t => t.sid === cur.sid)).filter(t => !t.after || st.doneAt[t.after]).filter(t => !(t.once && st.doneAt[t.id]));   // a 'once' form (the QBL guess) locks after it is signed
     return list.filter(t => pedsVisible(st, t.pid));
   }
 
@@ -318,7 +346,7 @@
     const cur = open[0];
     return `<ol class="tut-list">${tasks.map(t => {
       const ok = !!st.doneAt[t.id], isCur = cur === t;
-      return `<li class="${ok ? 'tut-done' : isCur ? 'tut-cur' : ''}"><div class="tut-t"><span class="tut-mark" aria-hidden="true">${ok ? '✔' : ''}</span><span>${esc(t.title)}${t.optional && !t.scen ? ' <span class="muted small">(if time allows)</span>' : ''}${finished(st) ? ` <span class="muted small">(${esc(STATIONS[t.sid].name)})</span>` : ''}</span></div>
+      return `<li class="${ok ? 'tut-done' : isCur ? 'tut-cur' : ''}"><div class="tut-t"><span class="tut-mark" aria-hidden="true">${ok ? '✔' : ''}</span><span>${esc(t.title)}${t.optional && !t.scen ? ' <span class="muted small">(if time allows)</span>' : ''}${finished(st) ? ` <span class="muted small">(${esc(stName(t.sid))})</span>` : ''}</span></div>
         ${isCur ? `<div class="tut-how">${t.how}</div><button type="button" class="btn btn-sm tut-show" data-show="${t.id}">👀 Show me</button>` : ''}</li>`;
     }).join('')}</ol>`;
   }
@@ -338,7 +366,16 @@
   }
 
   function body(st) {
-    if (!st.group) return groupPicker(st);
+    const preT = preTasks(), preLeft = preT.filter(t => !st.doneAt[t.id]);
+    const preHtml = `<div class="sg-go-h">Before the rotation (in class)</div><div class="sg-scene">${CONTENT.pre.scene}</div>${taskList(st, preT)}`;
+    if (!unlocked(st)) {
+      return `${preHtml}${preLeft.length ? '' : '<div class="sg-alldone">✔ BUBBLE-HE charted.</div>'}
+        <div class="sg-lock"><div class="sg-lock-h">🔒 Station rotation opens at ${esc(unlockLabel())}</div>
+          <p>Your stations, group, and rotation appear here then. If your instructor gives you the PIN, you can open it now.</p>
+          <form class="sg-pin" data-tut="pin"><label>Faculty PIN <input name="pin" inputmode="numeric" autocomplete="off" maxlength="8"></label><button type="submit" class="btn btn-primary">Open</button></form>
+          <div class="tut-msg bad" data-pinmsg></div></div>`;
+    }
+    if (!st.group) return (preLeft.length ? preHtml + '<p class="sg-note">Finish BUBBLE-HE if you have not, then choose your group.</p>' : '') + groupPicker(st);
     if (finished(st)) {
       const left = REQ_TASKS.filter(t => !st.doneAt[t.id]);
       return `${routeStrip(st)}<div class="tut-complete"><strong>Skills day complete!</strong> You finished all ${route(st).length} stations.
@@ -386,6 +423,7 @@
   const openFolds = new Set();          // findings / hints the student opened (kept open across re-renders)
 
   function barText(st) {
+    if (!unlocked(st)) { const p = preTasks().find(t => !st.doneAt[t.id]); return { k: 'In class', t: p ? p.title : `Done — stations open at ${unlockLabel()}` }; }
     if (!st.group) return { k: 'Start', t: 'Choose your group' };
     if (finished(st)) return { k: 'Done', t: 'Skills day complete — view your report' };
     const r = current(st);
@@ -406,6 +444,7 @@
     const n = status(st);
     reportLMS(st, n);
     const small = isSmall();
+    lastUnl = unlocked(st);
     const r = current(st);
     const label = !st.group ? 'Choose group' : finished(st) ? 'Complete' : `${r.s.name} (${st.idx + 1}/${route(st).length})`;
     const head = closeBtn => `<div class="tut-h"><strong>🧭 ${esc(TITLE)}</strong><span class="tut-count">${st.group ? 'Group ' + esc(st.group) + ' · ' : ''}${n}/${REQ_TASKS.length}</span>${closeBtn}</div>
@@ -441,6 +480,11 @@
     // Dialogs (report, confirmations) open under the sheet's layer, so close the sheet first.
     const closeSheet = () => { if (isSmall() && sheetOpen) { sheetOpen = false; render(); } };
     on('[data-tut="pump"]', openPump);
+    el.querySelectorAll('form[data-tut="pin"]').forEach(f => f.addEventListener('submit', e => {
+      e.preventDefault();
+      if (String(f.pin.value).trim() === String(C.skillsPin || '')) { st.pinOK = Date.now(); save(st); UI.toast('Station rotation opened.'); render(); }
+      else { el.querySelector('[data-pinmsg]').textContent = 'That PIN is not right. Ask your instructor.'; f.pin.value = ''; }
+    }));
     on('[data-tut="sheet-open"]', () => { sheetOpen = true; render(); });
     on('[data-tut="sheet-close"]', () => { sheetOpen = false; render(); });
     const toScen = n => {
@@ -516,11 +560,17 @@
   }
 
   // Station timer: update the minutes in place (a full re-render could interrupt typing).
-  setInterval(() => document.querySelectorAll('#tut-root [data-since]').forEach(x => { x.textContent = fmtDur(Date.now() - Number(x.dataset.since)); }), 15000);
+  let lastUnl = null;
+  setInterval(() => {
+    document.querySelectorAll('#tut-root [data-since]').forEach(x => { x.textContent = fmtDur(Date.now() - Number(x.dataset.since)); });
+    // At 1:00 PM the lock opens by itself: redraw the guide (the chart itself is not touched).
+    if (Store.session() && lastUnl === false && unlocked(load())) render();
+  }, 15000);
 
   /* ---------- Worklist: only the current station's documentation ---------- */
   function worklistFilter(p, it) {
     const st = load();
+    status(st);   // a form just signed counts at once (the QBL guess locks as soon as it is saved)
     const allowed = openTasks(st).filter(t => t.pid === p.id).flatMap(t => (CONTENT[t.sid].keys || {})[t.id] || []);
     return allowed.includes(it.key);
   }
@@ -550,11 +600,21 @@
     const form = (pid, id, title) => section(title, own(pid, 'assess').filter(e => e.data.formId === id), d => Views.assess.detail(PT(pid), window.ASSESSMENT_FORMS[id], d));
     const mar = (id, title) => section(title, own(MOM, 'mar').filter(e => e.data.medId === id), d => fields(d, { action: 'Action', dose: 'Dose', route: 'Route', rate: 'Rate', site: 'Site', comment: 'Comment' })
       + (d.scan ? `<div><strong>Scan:</strong> patient ${esc(d.scan.patient || '—')}, medication ${esc(d.scan.med || '—')}</div>` : ''));
-    return '<h3>IV station</h3>' + form(MOM, 'iv-insert', 'Peripheral IV (22 gauge) insertion') + mar('l2-lr', 'Lactated Ringer\'s (MAR)') + mar('l2-cefazolin', 'Cefazolin 2 g IVPB (MAR)') 
+    // Guess vs weighed, per pad (latest entry of each).
+    const qblCompare = () => {
+      const est = own(MOM, 'assess').filter(e => e.data.formId === 'qbl-est').pop(), wt = own(MOM, 'assess').filter(e => e.data.formId === 'qbl').pop();
+      if (!est && !wt) return '';
+      const v = (e, k) => { const x = e && e.data.values ? e.data.values[k] : e && e.data[k]; return x == null || x === '' ? '—' : esc(String(x)); };
+      const rows = ['a', 'b', 'c', 'd'].map(p => `<tr><td>Pad ${p.toUpperCase()}</td><td>${v(est, 'p' + p + '.est')}</td><td>${v(wt, 'p' + p + '.ml')}</td></tr>`).join('')
+        + `<tr><th>Total</th><th>${v(est, 'tot.est')}</th><th>${v(wt, 'tot.cumulative')}</th></tr>`;
+      return `<h4>Guess vs weighed (mL)</h4><table class="grid"><thead><tr><th>Pad</th><th>Guess</th><th>Weighed</th></tr></thead><tbody>${rows}</tbody></table>`;
+    };
+    return '<h3>Before the rotation (in class)</h3>' + form(MOM, 'bubble-he', 'Postpartum assessment (BUBBLE-HE)')
+      + '<h3>IV station</h3>' + form(MOM, 'iv-insert', 'Peripheral IV (22 gauge) insertion') + mar('l2-lr', 'Lactated Ringer\'s (MAR)') + mar('l2-cefazolin', 'Cefazolin 2 g IVPB (MAR)') 
       + '<h3>Surgical station</h3>' + form(MOM, 'preop-checklist', 'Pre-operative checklist')
       + '<h3>Foley station</h3>' + form(MOM, 'foley-insert', 'Urinary catheter insertion')
       + section('Intake & Output', own(MOM, 'io'), d => fields(d, { kind: 'Type', cat: 'Category', amt: 'Amount (mL)', desc: 'Description' }))
-      + '<h3>OB station</h3>' + form(MOM, 'bubble-he', 'Postpartum assessment (BUBBLE-HE)') + form(MOM, 'qbl', 'Quantitative blood loss (pads A–D)')
+      + '<h3>OB station</h3>' + form(MOM, 'qbl-est', 'QBL estimate (guess, before weighing)') + form(MOM, 'qbl', 'QBL weighed (pads A–D)') + qblCompare()
       + '<h3>Peds station</h3>' + PEDS_SCEN.map((sc, i) => `<h4>Scenario ${i + 1}: Anastasia at ${esc(sc.age)} (MRN ${esc(PT(PEDS[i]).mrn)})${i ? ' — if time allowed' : ''}</h4>`
         + form(PEDS[i], 'pews', 'PEWS') + form(PEDS[i], 'flacc', 'FLACC')).join('');
   }
@@ -569,9 +629,9 @@
       const tasks = REQ_TASKS.filter(t => t.sid === x.sid);
       return `<tr><td>${i + 1}</td><td>${esc(x.s.name)}</td><td>${esc(x.s.room)}</td><td>${fmtClock(x.start)}–${fmtClock(x.end)}</td><td>${fmtTS(a)}</td><td>${fmtTS(l)}</td><td>${a && l ? esc(fmtDur(l - a)) : a ? 'In progress' : '—'}</td><td>${tasks.filter(t => st.doneAt[t.id]).length} of ${tasks.length}</td></tr>`;
     }).join('');
-    const taskRows = r.flatMap(x => ALL_TASKS.filter(t => t.sid === x.sid)).map(t => {
+    const taskRows = preTasks().concat(r.flatMap(x => ALL_TASKS.filter(t => t.sid === x.sid))).map(t => {
       const a = st.arrived[t.sid], d = st.doneAt[t.id];
-      return `<tr><td>${d ? '✔' : '—'}</td><td>${esc(STATIONS[t.sid].name)}</td><td>${esc(t.title)}${t.optional ? ' (if time allowed)' : ''}</td><td>${d ? esc(fmtTS(d)) : t.optional ? 'Not done (optional)' : 'Not done'}</td><td>${d && a ? esc(fmtDur(d - a)) : '—'}</td></tr>`;
+      return `<tr><td>${d ? '✔' : '—'}</td><td>${esc(stName(t.sid))}</td><td>${esc(t.title)}${t.optional ? ' (if time allowed)' : ''}</td><td>${d ? esc(fmtTS(d)) : t.optional ? 'Not done (optional)' : 'Not done'}</td><td>${d && a ? esc(fmtDur(d - a)) : '—'}</td></tr>`;
     }).join('');
     const html = `<h2 style="margin:0 0 4px">${esc(TITLE)} — ${finished(st) ? 'Completed' : 'Progress'}</h2>
       <p style="margin:0 0 10px">${esc(C.hospitalName)} · Practice patients: ${esc(ptName(MOM))} (MRN ${esc(PT(MOM).mrn)}) and ${esc(ptName(PEDS[0]))} at three ages (Peds scenarios)</p>

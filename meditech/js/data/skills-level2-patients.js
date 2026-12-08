@@ -45,7 +45,7 @@ window.SIM_PATIENTS = [
     weightKg: 82,
     bloodType: 'A+',
     flags: ['Practice patient', 'NPO since 0000'],
-    assessmentForms: ['iv-insert', 'preop-checklist', 'foley-insert', 'bubble-he', 'qbl'],
+    assessmentForms: ['iv-insert', 'preop-checklist', 'foley-insert', 'bubble-he', 'qbl-est', 'qbl'],
     emergencyContact: 'Mother (Irina Romanoff) — phone on file',
     demographics: {
       'Marital status': 'Single',
@@ -156,7 +156,7 @@ function l2PedsChart(n, o) {
     codeStatus: 'Full Code', isolation: o.isolation, nkda: true, allergies: [],
     heightCm: o.heightCm, weightKg: o.weightKg,
     flags: ['Practice patient', `Peds scenario ${n} of 3 — Anastasia at ${o.age}`, 'Same name on more than one chart — verify MRN and DOB'],
-    assessmentForms: ['pews', 'flacc'],
+    assessmentForms: n === 1 ? ['pews', 'flacc'] : ['pews'],
     emergencyContact: 'Mother (adoptive) — Natasha Romanoff',
     demographics: { 'Primary language': 'English', Guardian: 'Natasha Romanoff (adoptive mother)' },
     hpi: o.hpi, pmh: ['Born at 39 weeks; adopted at 2 weeks old'], psh: [], familyHx: [], socialHx: ['Lives with her adoptive mother, Natasha Romanoff'], homeMeds: [], ros: [],
@@ -165,10 +165,10 @@ function l2PedsChart(n, o) {
       { id: oid(2), cat: 'Code Status', text: 'Full Code', time: '21:00', day: -1, by: 'Dr. Luis Ortega' },
       { id: oid(3), cat: 'Nursing', text: 'Vital signs with PEWS every 4 hours and as needed. Notify provider for PEWS of 4 or more.', time: '21:00', day: -1, by: 'Dr. Luis Ortega' },
       { id: oid(4), cat: 'Nursing', text: 'FLACC pain assessment every 4 hours and as needed', time: '21:00', day: -1, by: 'Dr. Luis Ortega' }
-    ].concat(o.orders.map((t, i) => ({ id: oid(5 + i), cat: 'Nursing', text: t, time: '21:00', day: -1, by: 'Dr. Luis Ortega' }))),
+    ].filter(o => n === 1 || !/FLACC/.test(o.text)).concat(o.orders.map((t, i) => ({ id: oid(5 + i), cat: 'Nursing', text: t, time: '21:00', day: -1, by: 'Dr. Luis Ortega' }))),
     meds: [], vitals: [], labs: [], imaging: [],
     notes: [{ id: id + '-hp', type: 'History & Physical', author: 'Dr. Luis Ortega', time: '21:30', day: -1, md: true,
-      text: `**Peds scenario ${n} of 3 — Anastasia at ${o.age}.**\n\n**HPI:** ${o.hpi}\n\n**Weight:** ${o.weightKg} kg.\n\n**Normal ranges for her age:** ${o.ranges}\n\n**Plan:** ${o.plan} PEWS and FLACC every 4 hours.` }],
+      text: `**Peds scenario ${n} of 3 — Anastasia at ${o.age}.**\n\n**HPI:** ${o.hpi}\n\n**Weight:** ${o.weightKg} kg.\n\n**Normal ranges for her age:** ${o.ranges}\n\n**Plan:** ${o.plan} ${n === 1 ? 'PEWS and FLACC' : 'PEWS'} every 4 hours.` }],
     documents: [], io: [], events: []
   };
 }
