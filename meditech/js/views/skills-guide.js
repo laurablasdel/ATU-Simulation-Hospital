@@ -183,18 +183,18 @@
     },
     ob: {
       pid: MOM,
-      scene: '<strong>Recovery — 1 hour after birth.</strong> The OR team saved Natasha’s soiled pads, labeled <strong>A–D</strong>. First <strong>guess</strong> the blood on each pad and lock in your guess; then <strong>weigh</strong> the pads as a group.',
+      scene: '<strong>Recovery — 1 hour after birth.</strong> The OR team saved Natasha’s soiled pads, labeled <strong>A and B</strong>. First <strong>guess</strong> the blood on each pad and lock in your guess; then <strong>weigh</strong> the pads as a group.',
       keys: { 'ob-est': ['form:qbl-est'], 'ob-qbl': ['form:qbl'] },
       tasks: [
         openTask('ob', MOM),
-        { id: 'ob-est', pid: MOM, once: true, title: 'Guess the blood on pads A–D (locks in)',
+        { id: 'ob-est', pid: MOM, once: true, title: 'Guess the blood on pads A and B (locks in)',
           how: 'Look at each pad — <strong>do not weigh yet</strong>. ' + wl('QBL — Estimate (before weighing)') + ' Enter your guess for each pad and the total, in mL.' + signSave + ' Your guess is then locked.'
             + hint('Think about how big and how soaked each stain is. There is no penalty for a wrong guess — the point is to see how far a visual estimate is from the real amount.'),
           show: worklistSteps(MOM, 'form:qbl-est'),
           done: formDone(MOM, 'qbl-est') },
-        { id: 'ob-qbl', pid: MOM, after: 'ob-est', title: 'Weigh pads A–D and chart the QBL',
+        { id: 'ob-qbl', pid: MOM, after: 'ob-est', title: 'Weigh pads A and B and chart the QBL',
           how: 'Weigh each soiled pad on the lab scale (<strong>kg</strong>). ' + wl('Quantitative Blood Loss (QBL) — Weighed') + ' The clean pad weight is on the form. Enter each soiled weight and blood loss, the total, and your action.' + signSave
-            + hint('Soiled kg − clean pad kg = blood loss in kg; <strong>1 kg = 1,000 mL</strong> (move the decimal 3 places: 0.250 kg = 250 mL). Add A–D. Check the order: at what total do you call the provider?'),
+            + hint('Soiled kg − clean pad kg = blood loss in kg; <strong>1 kg = 1,000 mL</strong> (move the decimal 3 places: 0.250 kg = 250 mL). Add pads A and B. Check the order: at what total do you call the provider?'),
           show: worklistSteps(MOM, 'form:qbl'),
           done: formDone(MOM, 'qbl') }
       ]
@@ -605,7 +605,7 @@
       const est = own(MOM, 'assess').filter(e => e.data.formId === 'qbl-est').pop(), wt = own(MOM, 'assess').filter(e => e.data.formId === 'qbl').pop();
       if (!est && !wt) return '';
       const v = (e, k) => { const x = e && e.data.values ? e.data.values[k] : e && e.data[k]; return x == null || x === '' ? '—' : esc(String(x)); };
-      const rows = ['a', 'b', 'c', 'd'].map(p => `<tr><td>Pad ${p.toUpperCase()}</td><td>${v(est, 'p' + p + '.est')}</td><td>${v(wt, 'p' + p + '.ml')}</td></tr>`).join('')
+      const rows = ['a', 'b'].map(p => `<tr><td>Pad ${p.toUpperCase()}</td><td>${v(est, 'p' + p + '.est')}</td><td>${v(wt, 'p' + p + '.ml')}</td></tr>`).join('')
         + `<tr><th>Total</th><th>${v(est, 'tot.est')}</th><th>${v(wt, 'tot.cumulative')}</th></tr>`;
       return `<h4>Guess vs weighed (mL)</h4><table class="grid"><thead><tr><th>Pad</th><th>Guess</th><th>Weighed</th></tr></thead><tbody>${rows}</tbody></table>`;
     };
@@ -614,7 +614,7 @@
       + '<h3>Surgical station</h3>' + form(MOM, 'preop-checklist', 'Pre-operative checklist')
       + '<h3>Foley station</h3>' + form(MOM, 'foley-insert', 'Urinary catheter insertion')
       + section('Intake & Output', own(MOM, 'io'), d => fields(d, { kind: 'Type', cat: 'Category', amt: 'Amount (mL)', desc: 'Description' }))
-      + '<h3>OB station</h3>' + form(MOM, 'qbl-est', 'QBL estimate (guess, before weighing)') + form(MOM, 'qbl', 'QBL weighed (pads A–D)') + qblCompare()
+      + '<h3>OB station</h3>' + form(MOM, 'qbl-est', 'QBL estimate (guess, before weighing)') + form(MOM, 'qbl', 'QBL weighed (pads A and B)') + qblCompare()
       + '<h3>Peds station</h3>' + PEDS_SCEN.map((sc, i) => `<h4>Scenario ${i + 1}: Anastasia at ${esc(sc.age)} (MRN ${esc(PT(PEDS[i]).mrn)})${i ? ' — if time allowed' : ''}</h4>`
         + form(PEDS[i], 'pews', 'PEWS') + form(PEDS[i], 'flacc', 'FLACC')).join('');
   }

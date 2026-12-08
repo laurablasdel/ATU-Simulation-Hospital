@@ -382,9 +382,9 @@ window.ASSESSMENT_FORMS = {
   'qbl-est': {
     title: 'QBL — Estimate (before weighing)',
     intro: 'Look at each soiled pad and estimate the blood on it, in mL. Do not weigh yet. When you Sign & Save, your estimate is locked; then the weighed QBL opens.',
-    sections: ['A', 'B', 'C', 'D'].map(p => ({ id: 'p' + p.toLowerCase(), title: 'Pad ' + p, fields: [
+    sections: ['A', 'B'].map(p => ({ id: 'p' + p.toLowerCase(), title: 'Pad ' + p, fields: [
       { id: 'est', label: 'Estimated blood loss (mL)', type: 'number', min: 0, max: 5000 }] }))
-      .concat([{ id: 'tot', title: 'Total', fields: [{ id: 'est', label: 'Estimated total, pads A–D (mL)', type: 'number', min: 0, max: 20000 }] }])
+      .concat([{ id: 'tot', title: 'Total', fields: [{ id: 'est', label: 'Estimated total, pads A and B (mL)', type: 'number', min: 0, max: 20000 }] }])
   },
   qbl: {
     title: 'Quantitative Blood Loss (QBL) — Weighed',
@@ -395,11 +395,11 @@ window.ASSESSMENT_FORMS = {
       const g = Math.round(kg * 1000 * 10) / 10;
       const kgTxt = Number(kg.toFixed(2)) === kg ? kg.toFixed(2) : String(kg);
       return `<strong>Clean pad weight:</strong> ${kgTxt} kg = ${g} g = ${g} mL — subtract it from each soiled pad.`;
-    })(), fields: [] }].concat(['A', 'B', 'C', 'D'].map(p => ({ id: 'p' + p.toLowerCase(), title: 'Pad ' + p, fields: [
+    })(), fields: [] }].concat(['A', 'B'].map(p => ({ id: 'p' + p.toLowerCase(), title: 'Pad ' + p, fields: [
       { id: 'wet', label: 'Soiled (wet) weight (kg)', type: 'number', min: 0, step: 0.001 },
       { id: 'ml', label: 'Blood loss (mL)', type: 'number', min: 0 }] })))
       .concat([{ id: 'tot', title: 'Totals', fields: [
-        { id: 'cumulative', label: 'Cumulative QBL — pads A–D (mL)', type: 'number', min: 0 },
+        { id: 'cumulative', label: 'Cumulative QBL — pads A and B (mL)', type: 'number', min: 0 },
         { id: 'action', label: 'Action', type: 'select', options: ['Within expected range — continue monitoring', 'Notified charge nurse', 'Notified provider'] },
         { id: 'comment', label: 'Comment', type: 'textarea' }] }])
   },
