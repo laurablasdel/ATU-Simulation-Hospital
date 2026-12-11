@@ -21,7 +21,15 @@
   const C = window.EHR_CONFIG;
   const cfg = C.shared && C.shared.url && C.shared.key && !C.orientation ? C.shared : null;
   const P = C.storagePrefix + '.shared.';
-  const POLL_MS = 5000;
+  // Data use (Supabase Free plan egress): check every 10 s while someone is using the page,
+  // stop checking after IDLE_MS without mouse/keyboard/touch, and back off after errors.
+  const POLL_MS = 10000;
+  const IDLE_MS = 20 * 60 * 1000;
+  const RELEASES_REFRESH_MS = 5 * 60 * 1000;   // releases are re-read when patients change, and every 5 min for faculty corrections
+  const FACULTY_EVENTS_REFRESH_MS = 5 * 60 * 1000;
+  const QUOTA_PAUSE_MS = 30 * 60 * 1000;       // HTTP 402: the project is over its plan quota
+  let lastActivity = Date.now(), idlePaused = false, pullBlockedUntil = 0, pullFailures = 0;
+  let releasesKey = '', releasesLoadedAt = 0;
 
   const read = (k, d) => { try { const v = localStorage.getItem(P + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(P + k, JSON.stringify(v)); return true; } catch (e) { return false; } };
@@ -67,6 +75,8 @@
     return h;
   }
   class NetError extends Error {}
+  // Over the plan quota: treated like no connection, so waiting changes are kept and retried, not dropped.
+  class QuotaError extends NetError {}
   class ServerError extends Error { constructor(msg, httpStatus, code) { super(msg); this.httpStatus = httpStatus; this.code = code; } }
 
   async function http(path, opts) {
@@ -76,6 +86,7 @@
     let body = null; try { body = text ? JSON.parse(text) : null; } catch (e) { body = text; }
     if (!res.ok) {
       const msg = body && (body.message || body.msg || body.error_description || body.error) || ('HTTP ' + res.status);
+      if (res.status === 402) throw new QuotaError(msg);
       if (res.status >= 500 || res.status === 408 || res.status === 429) throw new NetError(msg);
       throw new ServerError(msg, res.status, body && body.code);
     }
@@ -317,14 +328,23 @@
 
   function pull(full) {
     if (!cfg || !auth() || (pullQueued && !full)) return chain;
+    // Routine checks wait while the page is idle or backing off; full syncs (Sync now, faculty actions) always run.
+    if (!full && (idlePaused || Date.now() < pullBlockedUntil)) return chain;
     pullQueued = true;
     return serial(() => { pullQueued = false; return doPull(full); });
   }
   async function doPull(full) {
     if (!auth()) return;
     try {
-      if (facultyToken() && (!facultyEventsReady || Date.now() - facultyLoadedAt > 30000 || !facultyCatalogReady)) {
-        try { await loadFacultyEvents(); await loadFacultyCatalog(); } catch (e) { clearFacultySession(); needsRender = true; }
+      // Faculty data: the barcode catalog once per unlock; scenario items when missing or every few minutes.
+      if (facultyToken() && (full || !facultyEventsReady || !facultyCatalogReady || Date.now() - facultyLoadedAt > FACULTY_EVENTS_REFRESH_MS)) {
+        try {
+          if (full || !facultyEventsReady || Date.now() - facultyLoadedAt > FACULTY_EVENTS_REFRESH_MS) await loadFacultyEvents();
+          if (!facultyCatalogReady) await loadFacultyCatalog();
+        } catch (e) {
+          if (e instanceof NetError) throw e;   // keep the unlock; retry later
+          clearFacultySession(); needsRender = true;
+        }
       }
       const patientColumns = 'patient_id,epoch,real_start,released,edit_revision,updated_at';
       let pts = await selectAll('ehr_patients', '', patientColumns);
@@ -348,13 +368,20 @@
         m.editRevision = Number(r.edit_revision || 0);
         all[r.patient_id] = m;
       });
-      const eventRows = await selectAll('ehr_scenario_releases', '', 'patient_id,epoch,event_id,event_payload,released_at');
-      const nextReleasedEvents = {};
-      eventRows.forEach(row => {
-        if (!all[row.patient_id] || Number(row.epoch) !== Number(all[row.patient_id].epoch) || !row.event_payload) return;
-        (nextReleasedEvents[row.patient_id] || (nextReleasedEvents[row.patient_id] = [])).push(row.event_payload);
-      });
-      releasedEvents = nextReleasedEvents;
+      // Released scenario items (the largest shared download): re-read only when a patient's release
+      // list or epoch changed, on a full sync, or every couple of minutes to catch faculty corrections.
+      const nextReleasesKey = JSON.stringify(pts.map(r => [r.patient_id, r.epoch, r.released || {}]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))));
+      if (full || !firstPullDone || nextReleasesKey !== releasesKey || Date.now() - releasesLoadedAt > RELEASES_REFRESH_MS) {
+        const eventRows = await selectAll('ehr_scenario_releases', '', 'patient_id,epoch,event_id,event_payload,released_at');
+        const nextReleasedEvents = {};
+        eventRows.forEach(row => {
+          if (!all[row.patient_id] || Number(row.epoch) !== Number(all[row.patient_id].epoch) || !row.event_payload) return;
+          (nextReleasedEvents[row.patient_id] || (nextReleasedEvents[row.patient_id] = [])).push(row.event_payload);
+        });
+        if (JSON.stringify(nextReleasedEvents) !== JSON.stringify(releasedEvents)) needsRender = true;
+        releasedEvents = nextReleasedEvents;
+        releasesKey = nextReleasesKey; releasesLoadedAt = Date.now();
+      }
       // Changed entries since the last check (with a little overlap; merging by id makes repeats harmless).
       const filter = since && !resetPids.length ? `&updated_at=gt.${q(new Date(new Date(since).getTime() - 10000).toISOString())}` : '';
       const rows = await selectAll('ehr_entries', filter + '&order=created_at.asc,id.asc', 'id,patient_id,epoch,section,entry,updated_at');
@@ -383,11 +410,17 @@
       ids.forEach(compose);
       if (!firstPullDone || before !== JSON.stringify(all)) needsRender = true;
       firstPullDone = true;
+      pullFailures = 0; pullBlockedUntil = 0;
       if (!outbox().length) { status = 'shared'; lastError = ''; }
       alerts.forEach(a => a.order ? orderAlert(a.pid) : releaseAlert(a.pid, a.ev));
       return true;
     } catch (e) {
-      if (e instanceof NetError) { status = 'offline'; lastError = e.message; }
+      // Back off instead of retrying every poll: 20 s, 40 s … up to 5 min; 30 min when over quota.
+      pullFailures++;
+      const quota = e instanceof QuotaError;
+      pullBlockedUntil = Date.now() + (quota ? QUOTA_PAUSE_MS : Math.min(POLL_MS * Math.pow(2, pullFailures), 5 * 60 * 1000));
+      if (quota) { status = 'error'; lastError = 'The shared chart service is over its data quota (HTTP 402). Changes stay on this device. Retrying every 30 minutes; use Sync now to try sooner.'; }
+      else if (e instanceof NetError) { status = 'offline'; lastError = e.message; }
       else if (auth()) { status = 'error'; lastError = e.message; }
       return false;
     } finally { paint(); maybeRender(); }
@@ -422,7 +455,13 @@
 
   function loop() {
     clearTimeout(timer);
-    timer = setTimeout(() => { if (!document.hidden) { flush(); pull(); } maybeRender(); loop(); }, POLL_MS);
+    timer = setTimeout(() => {
+      const wasIdle = idlePaused;
+      idlePaused = Date.now() - lastActivity > IDLE_MS;
+      if (idlePaused !== wasIdle) paint();
+      if (!document.hidden) { if (outbox().length) flush(); pull(); }
+      maybeRender(); loop();
+    }, POLL_MS);
   }
 
   /* ---------- sign in / out ---------- */
@@ -464,6 +503,7 @@
     if (status === 'signedout') return { cls: 'sh-off', text: 'Not connected — this device only' };
     if (status === 'offline') return { cls: 'sh-bad', text: n ? `Not shared yet — offline (${n} waiting)` : 'Offline — retrying' };
     if (status === 'error') return { cls: 'sh-bad', text: 'Sharing problem — tap for details' };
+    if (idlePaused && !n && status === 'shared') return { cls: 'sh-wait', text: 'Sync paused (idle) — move the mouse or tap to resume' };
     if (n || status === 'syncing') return { cls: 'sh-wait', text: n ? `Saving to shared chart… (${n})` : 'Connecting…' };
     return { cls: 'sh-ok', text: '✓ Shared' };
   }
@@ -567,7 +607,16 @@
 
   if (cfg) {
     document.addEventListener('DOMContentLoaded', () => { if (auth()) { flush(); pull(); loop(); } });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { flush(); pull(); } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { lastActivity = Date.now(); idlePaused = false; flush(); pull(); } });
+    // Any use of the page counts as activity; the first one after an idle pause syncs right away.
+    let activityAt = 0;
+    const active = () => {
+      const now = Date.now();
+      if (now - activityAt < 1000) return;
+      activityAt = now; lastActivity = now;
+      if (idlePaused) { idlePaused = false; pullBlockedUntil = 0; paint(); flush(); pull(); }
+    };
+    ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach(t => window.addEventListener(t, active, { passive: true, capture: true }));
     window.addEventListener('online', () => { flush(); pull(); });
   }
 })();
