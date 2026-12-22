@@ -38,8 +38,8 @@ Object.assign(window.EHR_CONFIG, {
   skillsUnlockDate: '2027-01-15',
   skillsUnlockTime: '13:00',
   skillsPin: '7531',
-  // QBL: weight of one clean (dry) pad, in kg, shown on the form in kg, g, and mL (1 g = 1 mL).
-  skillsCleanPadKg: 0.10,          // null = not set: the form then says the weight is posted at the station
+  // QBL: weight of one clean (dry) blue pad, in kg, shown on the form in kg, g, and mL (1 g = 1 mL).
+  skillsCleanPadKg: 0.04,          // null = not set: the form then says the weight is posted at the station
   // Practice IV pump for the IV station (modular pump, Natasha's LR and cefazolin). Set to '' to hide the pump buttons.
   skillsPumpUrl: 'iv-pump/'
 });

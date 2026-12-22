@@ -378,7 +378,7 @@ window.ASSESSMENT_FORMS = {
   },
 
   // Quantitative blood loss, Skills Day: students guess each pad first (qbl-est, locked once signed),
-  // then weigh it (qbl). The lab scale reads kg: soiled kg − clean pad kg = blood loss; 1 kg = 1,000 mL.
+  // then weigh it (qbl). The lab scale reads kg: soiled kg − clean blue pad kg = blood loss; 1 kg = 1,000 mL.
   'qbl-est': {
     title: 'QBL — Estimate (before weighing)',
     intro: 'Look at each soiled pad and estimate the blood on it, in mL. Do not weigh yet. When you Sign & Save, your estimate is locked; then the weighed QBL opens.',
@@ -388,13 +388,13 @@ window.ASSESSMENT_FORMS = {
   },
   qbl: {
     title: 'Quantitative Blood Loss (QBL) — Weighed',
-    intro: 'Weigh each soiled pad on the lab scale (kg). Soiled weight − clean pad weight = blood loss in kg; 1 kg = 1,000 mL (1 g = 1 mL). Add the pads for the cumulative QBL in mL.',
-    sections: [{ id: 'clean', title: 'Clean (dry) pad', info: (() => {
+    intro: 'Weigh each soiled pad on the lab scale (kg). Soiled weight − clean blue pad weight = blood loss in kg; 1 kg = 1,000 mL (1 g = 1 mL). Add the pads for the cumulative QBL in mL.',
+    sections: [{ id: 'clean', title: 'Clean (dry) blue pad', info: (() => {
       const kg = (window.EHR_CONFIG || {}).skillsCleanPadKg;
-      if (kg == null || kg === '') return '<strong>Clean pad weight:</strong> posted at the station — use it for every pad.';
+      if (kg == null || kg === '') return '<strong>Clean blue pad weight:</strong> posted at the station — use it for every pad.';
       const g = Math.round(kg * 1000 * 10) / 10;
       const kgTxt = Number(kg.toFixed(2)) === kg ? kg.toFixed(2) : String(kg);
-      return `<strong>Clean pad weight:</strong> ${kgTxt} kg = ${g} g = ${g} mL — subtract it from each soiled pad.`;
+      return `<strong>Clean blue pad weight:</strong> ${kgTxt} kg = ${g} g = ${g} mL — subtract it from each soiled pad.`;
     })(), fields: [] }].concat(['A', 'B'].map(p => ({ id: 'p' + p.toLowerCase(), title: 'Pad ' + p, fields: [
       { id: 'wet', label: 'Soiled (wet) weight (kg)', type: 'number', min: 0, step: 0.001 },
       { id: 'ml', label: 'Blood loss (mL)', type: 'number', min: 0 }] })))

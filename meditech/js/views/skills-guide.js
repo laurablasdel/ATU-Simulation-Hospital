@@ -193,8 +193,8 @@
           show: worklistSteps(MOM, 'form:qbl-est'),
           done: formDone(MOM, 'qbl-est') },
         { id: 'ob-qbl', pid: MOM, after: 'ob-est', title: 'Weigh pads A and B and chart the QBL',
-          how: 'Weigh each soiled pad on the lab scale (<strong>kg</strong>). ' + wl('Quantitative Blood Loss (QBL) — Weighed') + ' The clean pad weight is on the form. Enter each soiled weight and blood loss, the total, and your action.' + signSave
-            + hint('Soiled kg − clean pad kg = blood loss in kg; <strong>1 kg = 1,000 mL</strong> (move the decimal 3 places: 0.250 kg = 250 mL). Add pads A and B. Check the order: at what total do you call the provider?'),
+          how: 'Weigh each soiled pad on the lab scale (<strong>kg</strong>). ' + wl('Quantitative Blood Loss (QBL) — Weighed') + ' The clean blue pad weight is on the form. Enter each soiled weight and blood loss, the total, and your action.' + signSave
+            + hint('Soiled kg − clean blue pad kg = blood loss in kg; <strong>1 kg = 1,000 mL</strong> (move the decimal 3 places: 0.250 kg = 250 mL). Add pads A and B. Check the order: at what total do you call the provider?'),
           show: worklistSteps(MOM, 'form:qbl'),
           done: formDone(MOM, 'qbl') }
       ]
